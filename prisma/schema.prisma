@@ -42,6 +42,12 @@ enum KnowledgeDocumentCategory {
   OTHER
 }
 
+enum GoLiveApprover {
+  ZACH
+  PHIL
+  ADOLFO
+}
+
 model Tenant {
   id              String       @id @default(cuid())
   slug            String       @unique
@@ -84,12 +90,13 @@ model User {
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
 
-  sessions         Session[]
-  invites          Invite[]
-  loginTokens      MagicLinkToken[]
-  trainingProgress TrainingProgress[]
-  trainingAttempts TrainingAttempt[]
-  events           AccessEvent[]
+  sessions          Session[]
+  invites           Invite[]
+  loginTokens       MagicLinkToken[]
+  trainingProgress  TrainingProgress[]
+  trainingAttempts  TrainingAttempt[]
+  events            AccessEvent[]
+  goLiveApprovals   GoLiveApproval[]
 
   @@index([tenantId])
   @@index([tenantId, role])
@@ -257,4 +264,17 @@ model KnowledgeDocument {
   @@unique([tenantId, slug])
   @@index([tenantId, category])
   @@index([tenantId, sortOrder])
+}
+
+/// One UAT sign-off per open go-live line and person. The first approval sticks.
+model GoLiveApproval {
+  id          String         @id @default(cuid())
+  itemKey     String
+  approver    GoLiveApprover
+  approvedAt  DateTime       @default(now())
+  actorUserId String?
+  actor       User?          @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@unique([itemKey, approver])
+  @@index([actorUserId])
 }
