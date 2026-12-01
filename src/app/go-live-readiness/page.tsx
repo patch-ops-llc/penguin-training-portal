@@ -1,0 +1,35 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import type { Metadata } from "next";
+import { requireUser, resolveActiveTenant } from "@/lib/auth";
+import { ReadinessView } from "./readiness-view";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Go-live readiness" };
+
+function loadTrackerMarkdown(): string {
+  const file = path.join(process.cwd(), "src/content/amico-golive-central-readiness-tracker.md");
+  return readFileSync(file, "utf8");
+}
+
+export default async function GoLiveReadinessPage() {
+  const user = await requireUser();
+  const tenant = await resolveActiveTenant(user);
+  const brandMeta =
+    tenant?.brandMeta && typeof tenant.brandMeta === "object" && !Array.isArray(tenant.brandMeta)
+      ? (tenant.brandMeta as Record<string, unknown>)
+      : {};
+  const accentColor = typeof brandMeta.accentColor === "string" ? brandMeta.accentColor : "#5C6672";
+
+  return (
+    <ReadinessView
+      user={{ email: user.email, name: user.name, role: user.role }}
+      tenant={{
+        slug: tenant?.slug ?? "amico",
+        name: tenant?.name ?? user.tenantName ?? "AMICO",
+        accentColor,
+      }}
+      markdown={loadTrackerMarkdown()}
+    />
+  );
+}

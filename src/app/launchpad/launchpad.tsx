@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { TenantLockup } from "@/components/brand";
+import { GoLiveNavLink } from "@/components/go-live-nav-link";
 import { AMICO_BRAND, TenantLogo } from "@/components/tenant-logo";
 import { emitEvent } from "@/lib/beacon";
 import { hasSavedSession } from "@/store/session";
@@ -351,6 +352,7 @@ export function Launchpad({
             >
               Knowledge Library
             </Link>
+            <GoLiveNavLink className="rounded-md border border-line px-2.5 py-1 font-penguin text-[12.5px] font-semibold text-ink-soft hover:bg-surface-subtle hover:text-ink" />
             {isAdmin ? (
               <Link
                 href="/admin"

@@ -61,9 +61,18 @@ export function KnowledgeMarkdown({ markdown }: { markdown: string }) {
             {children}
           </a>
         ),
-        code: ({ children }) => (
-          <code className="rounded bg-surface-sunken px-1.5 py-0.5 font-mono text-[12.5px] text-ink">{children}</code>
+        pre: ({ children }) => (
+          <pre className="my-4 overflow-x-auto rounded-lg border border-line bg-surface-sunken px-4 py-3 font-mono text-[12.5px] leading-relaxed text-ink">
+            {children}
+          </pre>
         ),
+        code: ({ className, children }) => {
+          const block = Boolean(className) || flatten(children).includes("\n");
+          if (block) {
+            return <code className={className ? `${className} font-mono text-[12.5px]` : "font-mono text-[12.5px]"}>{children}</code>;
+          }
+          return <code className="rounded bg-surface-sunken px-1.5 py-0.5 font-mono text-[12.5px] text-ink">{children}</code>;
+        },
       }}
     >
       {markdown}

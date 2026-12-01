@@ -5,9 +5,10 @@ import { usePathname } from "next/navigation";
 
 export function AdminNav({ isPenguinAdmin }: { isPenguinAdmin: boolean }) {
   const pathname = usePathname();
-  const items = [
+  const items: { href: string; label: string; exact: boolean; testId?: string }[] = [
     { href: "/admin", label: "Users & invites", exact: true },
     { href: "/knowledge", label: "Knowledge library", exact: false },
+    { href: "/go-live-readiness", label: "Go-live readiness", exact: false, testId: "nav-golive-readiness-link" },
     { href: "/admin/progress", label: "Completion matrix", exact: false },
     { href: "/admin/attempts", label: "Module attempts", exact: false },
     { href: "/admin/activity", label: "Access log", exact: false },
@@ -23,6 +24,7 @@ export function AdminNav({ isPenguinAdmin }: { isPenguinAdmin: boolean }) {
           <Link
             key={item.href}
             href={item.href}
+            data-testid={item.testId}
             className={`rounded-md px-3 py-1.5 text-[13.5px] font-medium ${
               active ? "bg-penguin-soft text-penguin" : "text-[#4a4660] hover:bg-[#f2f0fa]"
             }`}

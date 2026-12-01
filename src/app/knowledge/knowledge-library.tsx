@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { TenantLockup } from "@/components/brand";
+import { GoLiveNavLink } from "@/components/go-live-nav-link";
 import { TenantLogo } from "@/components/tenant-logo";
 import type { KnowledgeDocumentPublic } from "@/lib/knowledge/serialize";
 import {
@@ -75,6 +76,7 @@ export function KnowledgeLibrary({
             >
               Knowledge Library
             </Link>
+            <GoLiveNavLink className="rounded-md border border-line px-2.5 py-1 font-medium text-ink-soft hover:bg-surface-subtle" />
             {isAdmin ? (
               <Link href="/admin" className="rounded-md border border-line px-2.5 py-1 text-ink-soft hover:bg-surface-subtle">
                 Admin
