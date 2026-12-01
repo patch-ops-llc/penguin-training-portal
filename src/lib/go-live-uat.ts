@@ -1,7 +1,12 @@
 export const UAT_SIGNERS = [
-  { id: "zach", label: "Zach", name: "Zach West", email: "zach.west@penguinstrategies.com" },
-  { id: "phil", label: "Phil", name: "Phil Shevchenko", email: "pshevchenko@amicoglobal.com" },
-  { id: "adolfo", label: "Adolfo", name: "Adolfo Guerra", email: "aguerra@pacificavenuecapital.com" },
+  {
+    id: "zach",
+    label: "Zach",
+    name: "Zach West",
+    emails: ["zach.west@penguinstrategies.com", "zach@patchops.io"],
+  },
+  { id: "phil", label: "Phil", name: "Phil Shevchenko", emails: ["pshevchenko@amicoglobal.com"] },
+  { id: "adolfo", label: "Adolfo", name: "Adolfo Guerra", emails: ["aguerra@pacificavenuecapital.com"] },
 ] as const;
 
 export type SignerId = (typeof UAT_SIGNERS)[number]["id"];
@@ -46,7 +51,7 @@ function nameMatches(userName: string | null | undefined, fullName: string): boo
 /** Signed-in portal account. Work email wins, then the account name. */
 export function signerForUser(user: { name: string | null; email: string }): SignerId | null {
   const email = user.email.trim().toLowerCase();
-  const byEmail = UAT_SIGNERS.find((signer) => signer.email === email);
+  const byEmail = UAT_SIGNERS.find((signer) => (signer.emails as readonly string[]).includes(email));
   if (byEmail) return byEmail.id;
   const byName = UAT_SIGNERS.find((signer) => nameMatches(user.name, signer.name));
   return byName?.id ?? null;
