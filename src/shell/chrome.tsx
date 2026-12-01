@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HubSpotSprocket } from "@/components/brand";
+import { GO_LIVE_HREF, GO_LIVE_LABEL } from "@/components/go-live-nav-link";
 import { useShell } from "@/store/store";
 import type { Notification } from "@/tenants/types";
 import { relative } from "./format";
@@ -652,6 +653,9 @@ function AccountMenu() {
             </MenuItem>
           </div>
           <div className="border-t border-[#eaf0f6] py-1">
+            <a href={GO_LIVE_HREF} className="block px-3.5 py-2 text-[13px] text-[#006162] hover:bg-[#e6f7f7]" data-testid="nav-golive-readiness-link">
+              {GO_LIVE_LABEL}
+            </a>
             <a href="/launchpad" className="block px-3.5 py-2 text-[13px] text-[#006162] hover:bg-[#e6f7f7]" data-testid="exit-launchpad">
               ← Exit to Penguin Training Launchpad
             </a>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { inputClass, primaryButton } from "@/components/auth-card";
+import { GoLiveNavLink } from "@/components/go-live-nav-link";
 import { PenguinLogo } from "@/components/brand";
 import { TenantLogo } from "@/components/tenant-logo";
 import { changePassword, requireUser, resolveActiveTenant } from "@/lib/auth";
@@ -57,13 +58,16 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
             <span>HubSpot Training Portal ·</span>
             <PenguinLogo height={18} />
           </span>
-          <Link
-            href="/launchpad"
-            data-testid="account-back-launchpad"
-            className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-[#cfcbe0] bg-[#faf9fd] px-3 py-1.5 text-[13px] font-semibold text-penguin hover:bg-penguin-soft"
-          >
-            ← Back to training launchpad
-          </Link>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <GoLiveNavLink className="inline-flex items-center gap-1.5 rounded-md border border-[#cfcbe0] bg-[#faf9fd] px-3 py-1.5 text-[13px] font-semibold text-penguin hover:bg-penguin-soft" />
+            <Link
+              href="/launchpad"
+              data-testid="account-back-launchpad"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#cfcbe0] bg-[#faf9fd] px-3 py-1.5 text-[13px] font-semibold text-penguin hover:bg-penguin-soft"
+            >
+              ← Back to training launchpad
+            </Link>
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-[540px] px-6 py-10">
