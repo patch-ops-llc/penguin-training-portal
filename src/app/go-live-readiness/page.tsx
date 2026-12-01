@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import { requireUser, resolveActiveTenant } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { markdownWithoutOpen, openLinesFromMarkdown, signerForUser, signerIdFromStored } from "@/lib/go-live-uat";
 import { ReadinessView } from "./readiness-view";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +22,12 @@ export default async function GoLiveReadinessPage() {
       ? (tenant.brandMeta as Record<string, unknown>)
       : {};
   const accentColor = typeof brandMeta.accentColor === "string" ? brandMeta.accentColor : "#5C6672";
+  const markdown = loadTrackerMarkdown();
+  const stored = await db.goLiveApproval.findMany({ select: { itemKey: true, approver: true } });
+  const approvals = stored.flatMap((row) => {
+    const approver = signerIdFromStored(row.approver);
+    return approver ? [{ itemKey: row.itemKey, approver }] : [];
+  });
 
   return (
     <ReadinessView
@@ -29,7 +37,11 @@ export default async function GoLiveReadinessPage() {
         name: tenant?.name ?? user.tenantName ?? "AMICO",
         accentColor,
       }}
-      markdown={loadTrackerMarkdown()}
+      markdown={markdown}
+      body={markdownWithoutOpen(markdown)}
+      openLines={openLinesFromMarkdown(markdown)}
+      approvals={approvals}
+      actor={signerForUser(user)}
     />
   );
 }
