@@ -19,13 +19,19 @@ test("open lines are the two executive items", () => {
   assert.match(rest, /## Decisions for 3:30 PM CST/);
   assert.match(rest, /26,999 Oct 15 legacy/);
   assert.match(rest, /92 blank-city/);
-  assert.match(rest, /Pipedrive hourly sync is on/);
+  assert.match(rest, /## Resolved/);
+  assert.match(rest, /16,591 contacts were stamped/);
+  assert.match(rest, /Mike Nelson's 78,504/);
+  assert.match(rest, /41,850 migrated deal files/);
+  assert.doesNotMatch(rest, /## Done/);
 });
 
 test("sign-off follows the signed-in person", () => {
   assert.equal(signerForUser({ name: "Zach West", email: "someone@example.com" }), "zach");
   assert.equal(signerForUser({ name: "Zach West (PatchOps)", email: "other@example.com" }), "zach");
   assert.equal(signerForUser({ name: null, email: "Zach.West@PenguinStrategies.com" }), "zach");
+  assert.equal(signerForUser({ name: "Zach", email: "zach@patchops.io" }), "zach");
+  assert.equal(signerForUser({ name: null, email: "Zach@PatchOps.io" }), "zach");
   assert.equal(signerForUser({ name: "Phil Shevchenko", email: "pshevchenko@amicoglobal.com" }), "phil");
   assert.equal(signerForUser({ name: "Adolfo Guerra", email: "guest@example.com" }), "adolfo");
   assert.equal(signerForUser({ name: "Kara Dean", email: "kara.dean@amicoglobal.com" }), null);
