@@ -36,7 +36,8 @@ import {
   FusionSubmissionRecord,
   FusionSubmissionsIndex,
 } from "./pages/fusion-crm";
-import { FusionEventDefinition, FusionEventsIndex } from "./pages/fusion-events";
+import { FusionEventDetail, FusionEventManage, FusionEventSetup } from "./pages/fusion-event-management";
+import { FusionHome, FusionPlaceholder } from "./fusion/chrome";
 import { FusionSyncApp } from "./pages/fusion-sync";
 
 export function Routes() {
@@ -45,13 +46,26 @@ export function Routes() {
 
   if (pack.tenantSlug === "fusion") {
     if (section === "profile") return <ProfilePage />;
+    if (section === "home" || !section) return <FusionHome />;
     if (section === "companies") return id ? <FusionCompanyRecord id={id} /> : <FusionCompaniesIndex />;
     if (section === "jobs") return id ? <FusionJobRecord id={id} /> : <FusionJobsIndex />;
     if (section === "job-applications") return id ? <FusionApplicationRecord id={id} /> : <FusionApplicationsIndex />;
     if (section === "submissions") return id ? <FusionSubmissionRecord id={id} /> : <FusionSubmissionsIndex />;
     if (section === "placements") return id ? <FusionPlacementRecord id={id} /> : <FusionPlacementsIndex />;
-    if (section === "events") return id ? <FusionEventDefinition id={id} /> : <FusionEventsIndex />;
-    if (section === "sync") return <FusionSyncApp tab={id} />;
+    if (section === "events") {
+      if (route.segments[2] === "edit") return <FusionEventSetup id={id ?? "new"} />;
+      return id ? <FusionEventDetail id={id} /> : <FusionEventManage />;
+    }
+    if (section === "sync" || section === "sync-dashboard") return <FusionSyncApp tab={id} />;
+    if (section === "deals") return <FusionPlaceholder title="Deals" />;
+    if (section === "tickets") return <FusionPlaceholder title="Tickets" />;
+    if (section === "tasks") return <FusionPlaceholder title="Tasks" />;
+    if (section === "segments") return <FusionPlaceholder title="Segments" />;
+    if (section === "marketing") return <FusionPlaceholder title="Marketing Emails" />;
+    if (section === "content") return <FusionPlaceholder title="Landing Pages" />;
+    if (section === "sales") return <FusionPlaceholder title="Sales Workspace" />;
+    if (section === "service") return <FusionPlaceholder title="Help Desk" />;
+    if (section === "reporting") return <FusionPlaceholder title="Dashboards" />;
     return id ? <FusionContactRecord id={id} /> : <FusionContactsIndex />;
   }
 

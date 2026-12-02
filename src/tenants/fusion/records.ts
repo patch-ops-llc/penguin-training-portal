@@ -94,13 +94,17 @@ export type FusionBehaviorEvent = {
   id: string;
   contactId: string;
   applicationId: string | null;
-  name: "Application Start" | "Application Submitted" | "Key conversion click";
+  name: string;
   whenLabel: string;
   pageUrl: string;
   utmSource: string;
   utmMedium: string;
   utmCampaign: string;
   sessionSource: string;
+  stage?: string;
+  division?: string;
+  loggedIn?: string;
+  sessionUtmSource?: string;
 };
 
 export type FusionEventDefinition = {
@@ -120,7 +124,7 @@ export const FUSION_CONTACTS: FusionContact[] = [
     id: "cand-riley",
     firstName: "Riley",
     lastName: "Chen",
-    email: "riley.chen.uat@example.com",
+    email: "riley.chen@example.com",
     phone: "(402) 555-0148",
     city: "Omaha",
     state: "NE",
@@ -155,6 +159,46 @@ export const FUSION_CONTACTS: FusionContact[] = [
     mostRecentApplicationDate: "Nov 12, 2026",
     fmsApplicationCount: "4",
     fmsLastApplicationDate: "Nov 12, 2026",
+  },
+  {
+    id: "cand-jordan",
+    firstName: "Jordan",
+    lastName: "Alvarez",
+    email: "jordan.alvarez@example.com",
+    phone: "(404) 555-0172",
+    city: "Atlanta",
+    state: "GA",
+    lifecycle: "Lead",
+    bullhornCandidateId: "89012",
+    specialty: "ER",
+    recruiter: "Jordan Hale",
+    recruiterEmail: "jordan.hale@fusionmedstaff.com",
+    recentNote: "Started a skills checklist for ER.",
+    recentNoteDate: "Dec 2, 2026",
+    totalApplicationSubmissions: "1",
+    mostRecentApplicationDate: "Dec 2, 2026",
+    fmsApplicationCount: "1",
+    fmsLastApplicationDate: "Dec 2, 2026",
+  },
+  {
+    id: "cand-morgan",
+    firstName: "Morgan",
+    lastName: "Patel",
+    email: "morgan.patel@example.com",
+    phone: "(319) 555-0119",
+    city: "Iowa City",
+    state: "IA",
+    lifecycle: "Lead",
+    bullhornCandidateId: "89044",
+    specialty: "ICU",
+    recruiter: "Jordan Hale",
+    recruiterEmail: "jordan.hale@fusionmedstaff.com",
+    recentNote: "Submitted a skills checklist for ICU.",
+    recentNoteDate: "Dec 2, 2026",
+    totalApplicationSubmissions: "1",
+    mostRecentApplicationDate: "Dec 2, 2026",
+    fmsApplicationCount: "1",
+    fmsLastApplicationDate: "Dec 2, 2026",
   },
 ];
 
@@ -335,6 +379,38 @@ export const FUSION_BEHAVIOR_EVENTS: FusionBehaviorEvent[] = [
     utmMedium: "test",
     utmCampaign: "dec2-job",
     sessionSource: "Direct traffic",
+  },
+  {
+    id: "evt-skills",
+    contactId: "cand-riley",
+    applicationId: null,
+    name: "Skills Checklist",
+    whenLabel: "Dec 2, 2026 12:53 PM",
+    pageUrl: "https://www.fusionmedstaff.com/skills-checklist/icu",
+    utmSource: "direct",
+    utmMedium: "",
+    utmCampaign: "",
+    sessionSource: "Direct traffic",
+    stage: "started",
+    division: "Nursing",
+    loggedIn: "true",
+    sessionUtmSource: "direct",
+  },
+  {
+    id: "evt-app-submitted",
+    contactId: "cand-riley",
+    applicationId: "app-job-submit",
+    name: "Candidate Application Submitted",
+    whenLabel: "Dec 2, 2026 12:25 PM",
+    pageUrl: "https://www.fusionmedstaff.com/jobs/icu-rn-nights",
+    utmSource: "uat",
+    utmMedium: "test",
+    utmCampaign: "dec2-job",
+    sessionSource: "Direct traffic",
+    stage: "submitted",
+    division: "Nursing",
+    loggedIn: "true",
+    sessionUtmSource: "uat",
   },
 ];
 
