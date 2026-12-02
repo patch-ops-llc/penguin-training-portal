@@ -24,18 +24,18 @@ const REPLIES: Record<string, string> = {
 };
 
 const FUSION_SUGGESTED = [
-  "Where do application events show up?",
+  "Where do custom behavioral events show?",
   "What is the Snowflake sync cadence?",
-  "Which contact should I use for UAT?",
+  "How do I preview a HubSpot push?",
 ] as const;
 
 const FUSION_REPLIES: Record<string, string> = {
-  "Where do application events show up?":
-    "Find the test contact in production HubSpot portal 2305717 and open the activity timeline. For a submit, also open the associated Application record. These sample records are Riley Chen, not a real candidate.",
+  "Where do custom behavioral events show?":
+    "Open the contact and filter the activity timeline to Custom Behavioral Events. Application Submitted also shows on the associated Job Application. Definitions live under Data Management > Custom Behavioral Events.",
   "What is the Snowflake sync cadence?":
-    "Snowflake sync into HubSpot is hourly. The 15–30 minute cadence is not what is running. HubSpot can poll faster. Fusion controls the Snowflake side.",
-  "Which contact should I use for UAT?":
-    "Use one test email your team controls, and that is not a real candidate. Use it on every scenario so the events land on one contact. Site: fusionmedstaff.com.",
+    "Snowflake rebuilds about once an hour. The sync dashboard runs after that. A faster middleware run does not find new rows unless Fusion refreshes Snowflake.",
+  "How do I preview a HubSpot push?":
+    "On the Sync Dashboard, check Dry run, then Load from Snowflake, Build HubSpot payloads, and Preview. Push sample before Push all. This sandbox does not send to portal 2305717.",
 };
 
 export function BreezeCopilotPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -50,7 +50,7 @@ export function BreezeCopilotPanel({ open, onClose }: { open: boolean; onClose: 
     setPrompt(text);
     const grounded = fusion
       ? (FUSION_REPLIES[text] ??
-        "For Fusion: check the test contact timeline in production HubSpot portal 2305717. Do not change the forms on fusionmedstaff.com. Sample records in this shell are candidates, facilities, jobs, applications, submissions, and placements.")
+        "For Fusion: filter the contact timeline to Custom Behavioral Events, or open the Sync Dashboard and check Dry run before a push. Do not change the forms on fusionmedstaff.com.")
       : (REPLIES[text] ??
         "For AMICO: search HubSpot before creating records, respect division deal ownership, and use the Training Portal Guide drawer for step-by-step checklists. Escalate duplicate merges and ERP quote edits to your NSM.");
     setReply(grounded);

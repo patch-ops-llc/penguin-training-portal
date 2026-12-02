@@ -1,5 +1,5 @@
 import { AMICO_QUOTING_TRACKS } from "@/curriculum/amico/quoting/tracks";
-import { FUSION_TRACKS } from "@/curriculum/fusion/scenarios";
+import { FUSION_TRACKS } from "@/curriculum/fusion/tracks";
 import type { TrainingModuleMeta, TrainingTrackMeta } from "./types";
 import { COMMON_DONTS, COMMON_DOS } from "./catalog-shared";
 

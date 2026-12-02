@@ -6,11 +6,12 @@ import { GO_LIVE_HREF, GO_LIVE_LABEL } from "@/components/go-live-nav-link";
 import { useShell } from "@/store/store";
 import {
   FUSION_APPLICATIONS,
-  FUSION_CANDIDATES,
-  FUSION_FACILITIES,
+  FUSION_COMPANIES,
+  FUSION_CONTACTS,
   FUSION_JOBS,
   FUSION_PLACEMENTS,
   FUSION_SUBMISSIONS,
+  contactName,
 } from "@/tenants/fusion/records";
 import type { Notification } from "@/tenants/types";
 import { relative } from "./format";
@@ -23,13 +24,32 @@ import { A, Avatar, cx, Menu, MenuItem, Tag, useClickOutside } from "./ui";
 type NavItem = { to: string; label: string; icon: IconName; testId: string };
 type NavGroup = { id: string; group: string; icon: IconName; items: NavItem[] };
 
-const FUSION_NAV: NavItem[] = [
-  { to: "/candidates", label: "Candidates", icon: "contacts", testId: "nav-candidates" },
-  { to: "/facilities", label: "Facilities", icon: "company", testId: "nav-facilities" },
-  { to: "/jobs", label: "Jobs", icon: "briefcase", testId: "nav-jobs" },
-  { to: "/applications", label: "Applications", icon: "file", testId: "nav-applications" },
-  { to: "/submissions", label: "Submissions", icon: "email", testId: "nav-submissions" },
-  { to: "/placements", label: "Placements", icon: "task", testId: "nav-placements" },
+const FUSION_NAV: NavGroup[] = [
+  {
+    id: "crm",
+    group: "CRM",
+    icon: "contacts",
+    items: [
+      { to: "/contacts", label: "Contacts", icon: "contacts", testId: "nav-contacts" },
+      { to: "/companies", label: "Companies", icon: "company", testId: "nav-companies" },
+      { to: "/jobs", label: "Jobs", icon: "briefcase", testId: "nav-jobs" },
+      { to: "/job-applications", label: "Job Applications", icon: "file", testId: "nav-job-applications" },
+      { to: "/submissions", label: "Submissions", icon: "email", testId: "nav-submissions" },
+      { to: "/placements", label: "Placements", icon: "task", testId: "nav-placements" },
+    ],
+  },
+  {
+    id: "data",
+    group: "Data Management",
+    icon: "layers",
+    items: [{ to: "/events", label: "Custom Behavioral Events", icon: "filter", testId: "nav-custom-events" }],
+  },
+  {
+    id: "apps",
+    group: "Apps",
+    icon: "layers",
+    items: [{ to: "/sync", label: "Sync Dashboard", icon: "chart", testId: "nav-sync-dashboard" }],
+  },
 ];
 
 const BOOKMARKS: { to: string; label: string; icon: IconName }[] = [
@@ -140,7 +160,7 @@ function Sidebar() {
   const fusion = pack.tenantSlug === "fusion";
   const [pinned, setPinned] = useState(true);
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
-  const section = `/${route.segments[0] ?? (fusion ? "candidates" : "deals")}`;
+  const section = `/${route.segments[0] ?? (fusion ? "contacts" : "deals")}`;
   const labelVis = pinned ? "" : "opacity-0 group-hover/nav:opacity-100";
 
   const toggleGroup = (id: string) =>
@@ -165,30 +185,49 @@ function Sidebar() {
         )}
       >
         <div className="hs-scroll flex-1 overflow-y-auto overflow-x-hidden pb-2 pt-2">
-          {fusion ? (
-            <div className="mb-2">
-              <p className={cx("flex h-5 items-center whitespace-nowrap px-3.5 text-[10.5px] font-bold uppercase tracking-[0.07em] text-[#99acc2]", labelVis)}>
-                Recruiting
-              </p>
-              {FUSION_NAV.map((item) => {
-                const active = section === item.to;
+          {fusion
+            ? FUSION_NAV.map((group) => {
+                const isCollapsed = Boolean(collapsedGroups[group.id]);
                 return (
-                  <A
-                    key={item.to}
-                    to={item.to}
-                    data-testid={item.testId}
-                    className={cx(
-                      "mx-1.5 mt-0.5 flex h-8 items-center gap-2.5 whitespace-nowrap rounded-[4px] px-2.5 text-[13px]",
-                      active ? "bg-[#444444] font-semibold text-white" : "text-[#dfe3eb] hover:bg-[#444444] hover:text-white",
-                    )}
-                  >
-                    <Icon name={item.icon} size={16} className="shrink-0 text-[#99acc2]" />
-                    <span className={labelVis}>{item.label}</span>
-                  </A>
+                  <div key={group.id} className="mt-1.5">
+                    <button
+                      type="button"
+                      onClick={() => toggleGroup(group.id)}
+                      className={cx(
+                        "flex h-6 w-full items-center justify-between whitespace-nowrap px-3.5 text-left text-[10.5px] font-bold uppercase tracking-[0.07em] text-[#99acc2] hover:text-white",
+                        labelVis,
+                      )}
+                    >
+                      <span>{group.group}</span>
+                      <Icon name={isCollapsed ? "chevronRight" : "chevronDown"} size={12} />
+                    </button>
+                    {!isCollapsed
+                      ? group.items.map((item) => {
+                          const itemSection = `/${item.to.split("/")[1] ?? ""}`;
+                          const active = section === itemSection;
+                          return (
+                            <A
+                              key={item.to}
+                              to={item.to}
+                              data-testid={item.testId}
+                              data-tour={item.testId}
+                              className={cx(
+                                "relative mx-1.5 mt-0.5 flex h-8 items-center gap-2.5 whitespace-nowrap rounded-[4px] px-2.5 text-[13px] transition-colors",
+                                active
+                                  ? "bg-[#444444] font-semibold text-white before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-r before:bg-[#b3f0ed]"
+                                  : "text-[#dfe3eb] hover:bg-[#444444] hover:text-white",
+                              )}
+                            >
+                              <Icon name={item.icon} size={16} className={cx("shrink-0", active ? "text-[#b3f0ed]" : "text-[#99acc2]")} />
+                              <span className={labelVis}>{item.label}</span>
+                            </A>
+                          );
+                        })
+                      : null}
+                  </div>
                 );
-              })}
-            </div>
-          ) : null}
+              })
+            : null}
           {fusion ? null : (
           <>
           {/* Bookmarks Group */}
@@ -322,27 +361,35 @@ function Search() {
     const match = (...values: (string | undefined)[]) => values.some((v) => v?.toLowerCase().includes(q));
     if (pack.tenantSlug === "fusion") {
       const out: Hit[] = [];
-      for (const row of FUSION_CANDIDATES) {
-        if (match(row.name, row.email)) out.push({ key: row.id, group: "Candidates", title: row.name, sub: row.email, to: `/candidates/${row.id}` });
+      for (const row of FUSION_CONTACTS) {
+        if (match(contactName(row), row.email, row.bullhornCandidateId)) {
+          out.push({ key: row.id, group: "Contacts", title: contactName(row), sub: row.email, to: `/contacts/${row.id}` });
+        }
       }
-      for (const row of FUSION_FACILITIES) {
-        if (match(row.name, row.city)) out.push({ key: row.id, group: "Facilities", title: row.name, sub: `${row.city}, ${row.state}`, to: `/facilities/${row.id}` });
+      for (const row of FUSION_COMPANIES) {
+        if (match(row.name, row.city, row.bullhornClientCorporationId)) {
+          out.push({ key: row.id, group: "Companies", title: row.name, sub: `${row.city}, ${row.state}`, to: `/companies/${row.id}` });
+        }
       }
       for (const row of FUSION_JOBS) {
-        if (match(row.title, row.specialty)) out.push({ key: row.id, group: "Jobs", title: row.title, sub: row.specialty, to: `/jobs/${row.id}` });
+        if (match(row.title, row.specialty, row.bullhornJobOrderId)) {
+          out.push({ key: row.id, group: "Jobs", title: row.title, sub: row.specialty, to: `/jobs/${row.id}` });
+        }
       }
       for (const row of FUSION_APPLICATIONS) {
-        if (match(row.surface, row.status, row.pageUrl, row.utmCampaign)) {
-          out.push({ key: row.id, group: "Applications", title: `${row.surface} · ${row.status}`, sub: row.pageUrl, to: `/applications/${row.id}` });
+        if (match(row.applicationUid, row.source, row.utmCampaign)) {
+          out.push({ key: row.id, group: "Job Applications", title: row.applicationUid, sub: row.source, to: `/job-applications/${row.id}` });
         }
       }
       for (const row of FUSION_SUBMISSIONS) {
-        if (match(row.utmCampaign, row.sessionSource, row.pageUrl)) {
-          out.push({ key: row.id, group: "Submissions", title: row.utmCampaign, sub: row.sessionSource, to: `/submissions/${row.id}` });
+        if (match(row.bullhornSubmissionId, row.stage)) {
+          out.push({ key: row.id, group: "Submissions", title: row.bullhornSubmissionId, sub: row.stage, to: `/submissions/${row.id}` });
         }
       }
       for (const row of FUSION_PLACEMENTS) {
-        if (match(row.status, row.startLabel)) out.push({ key: row.id, group: "Placements", title: row.status, sub: row.startLabel, to: `/placements/${row.id}` });
+        if (match(row.placementId, row.status)) {
+          out.push({ key: row.id, group: "Placements", title: row.placementId, sub: row.status, to: `/placements/${row.id}` });
+        }
       }
       return out.slice(0, 14);
     }
@@ -774,7 +821,7 @@ export function Chrome({ children }: { children: React.ReactNode }) {
         className="relative z-[35] flex h-[44px] shrink-0 items-center gap-2.5 border-b border-[#8a8a8a] bg-[#333333] px-3 text-white"
       >
         <A
-          to={fusion ? "/candidates" : "/deals"}
+          to={fusion ? "/contacts" : "/deals"}
           className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] hover:bg-[#444444]"
           aria-label="HubSpot home"
           data-testid="hubspot-sprocket-home"

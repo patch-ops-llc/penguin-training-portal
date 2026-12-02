@@ -57,6 +57,9 @@ type Props<T> = {
   initialSort?: { id: string; dir: 1 | -1 };
   countLabel?: (count: number) => string;
   searchLabel?: string;
+  objectItems?: { label: string; to: string }[];
+  controlledQuery?: string;
+  onQueryChange?: (value: string) => void;
 };
 
 function pluralizeNoun(noun: string) {
@@ -85,7 +88,11 @@ export function IndexPage<T>({
   initialSort,
   countLabel,
   searchLabel = `Search ${pluralizeNoun(noun)}`,
+  objectItems,
+  controlledQuery,
+  onQueryChange,
 }: Props<T>) {
+  const switcherItems = objectItems ?? OBJECT_SWITCHER_ITEMS;
   const { navigate } = useShell();
   const [internalViewId, setInternalViewId] = useState(views[0]?.id ?? "all");
   const [closedTabIds, setClosedTabIds] = useState<string[]>([]);
@@ -109,7 +116,7 @@ export function IndexPage<T>({
 
   const visible = useMemo(() => {
     const view = openViews.find((v) => v.id === viewId) ?? openViews[0] ?? views[0];
-    const q = query.trim().toLowerCase();
+    const q = (controlledQuery ?? query).trim().toLowerCase();
     let out = rows.filter(
       (row) =>
         (view ? view.filter(row) : true) &&
@@ -126,7 +133,7 @@ export function IndexPage<T>({
       });
     }
     return out;
-  }, [rows, openViews, views, viewId, query, filters, picked, sort, columns, searchText]);
+  }, [rows, openViews, views, viewId, query, controlledQuery, filters, picked, sort, columns, searchText]);
 
   const paged = visible.slice(0, pageSize);
   const previewRow = previewKey ? rows.find((row) => rowKey(row) === previewKey) : undefined;
@@ -172,7 +179,7 @@ export function IndexPage<T>({
                     <p className="px-3.5 pb-1 pt-1 text-[10.5px] font-bold uppercase tracking-wider text-[#516f90]">
                       CRM Objects
                     </p>
-                    {OBJECT_SWITCHER_ITEMS.map((item) => (
+                    {switcherItems.map((item) => (
                       <MenuItem
                         key={item.to}
                         active={item.label === objectSwitcherLabel}
@@ -392,8 +399,11 @@ export function IndexPage<T>({
           <div className="relative">
             <Icon name="search" size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#516f90]" />
             <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              value={controlledQuery ?? query}
+              onChange={(e) => {
+                if (controlledQuery === undefined) setQuery(e.target.value);
+                onQueryChange?.(e.target.value);
+              }}
               placeholder={searchLabel}
               aria-label={searchLabel}
               data-testid="index-search"

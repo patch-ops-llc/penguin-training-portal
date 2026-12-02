@@ -23,7 +23,7 @@ export function ReferenceGuideDrawer({ open, onClose }: { open: boolean; onClose
   if (!open) return null;
 
   const isQuoting = pack.track.category === "division-quoting";
-  const isFusionUat = pack.tenantSlug === "fusion";
+  const fusion = pack.tenantSlug === "fusion";
 
   return (
     <div className="fixed inset-0 z-[70] flex justify-end" data-testid="reference-guide-drawer">
@@ -37,7 +37,7 @@ export function ReferenceGuideDrawer({ open, onClose }: { open: boolean; onClose
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#516f90]">
-                {isQuoting ? "Quoting Guide Reference" : isFusionUat ? "Fusion Medical Staffing Reference Guide" : "AMICO Reference Guide"}
+                {isQuoting ? "Quoting Guide Reference" : fusion ? "Fusion Medical Staffing Reference Guide" : "AMICO Reference Guide"}
               </p>
               <h2 id="reference-guide-title" className="mt-1 text-[18px] font-semibold text-[#33475b]">
                 {guide.moduleCode} · {guide.moduleTitle}
@@ -57,10 +57,10 @@ export function ReferenceGuideDrawer({ open, onClose }: { open: boolean; onClose
           </div>
         </header>
         <div className="hs-scroll flex-1 overflow-y-auto px-5 py-4 text-[13px] leading-relaxed text-[#33475b]">
-          <Section title={isFusionUat ? "Steps" : t.checklist} items={guide.checklist} ordered dataTestId="reference-checklist" />
-          <Section title={isFusionUat ? "Setup" : t.beforeYouStart} items={guide.beforeYouStart} />
-          <Section title={isFusionUat ? "Expected result" : t.howItWorks} items={guide.howItWorks} />
-          <Section title={isFusionUat ? "Sign-off" : t.dosDonts} items={guide.dosDontsAutomations} />
+          <Section title={fusion ? "Checklist" : t.checklist} items={guide.checklist} ordered dataTestId="reference-checklist" />
+          <Section title={fusion ? "Before you start" : t.beforeYouStart} items={guide.beforeYouStart} />
+          <Section title={fusion ? "How it works in Fusion HubSpot" : t.howItWorks} items={guide.howItWorks} />
+          <Section title={fusion ? "Do and don't" : t.dosDonts} items={guide.dosDontsAutomations} />
         </div>
       </aside>
     </div>
