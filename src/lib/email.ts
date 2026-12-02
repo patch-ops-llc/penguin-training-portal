@@ -1,7 +1,8 @@
 import "server-only";
 import { env } from "@/lib/env";
+import { deliverViaResend, type ResendEmailMessage } from "@/lib/resend-delivery";
 
-export type EmailMessage = { to: string; subject: string; text: string };
+export type EmailMessage = ResendEmailMessage;
 
 /**
  * Sends transactional email through Resend's HTTP API. Without RESEND_API_KEY nothing is sent
@@ -16,19 +17,5 @@ export async function sendEmail(message: EmailMessage): Promise<boolean> {
     return false;
   }
 
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-      body: JSON.stringify({ from: env.emailFrom, to: [message.to], subject: message.subject, text: message.text }),
-    });
-    if (!response.ok) {
-      console.error(`[email] Resend returned ${response.status}: ${await response.text()}`);
-      return false;
-    }
-    return true;
-  } catch (error) {
-    console.error("[email] Failed to send:", error);
-    return false;
-  }
+  return deliverViaResend(apiKey, process.env.EMAIL_FROM, message);
 }
