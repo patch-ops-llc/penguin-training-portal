@@ -22,13 +22,12 @@ const BANNED = [
   "403",
 ];
 
-test("fusion checklist is eight clean scenarios", () => {
+test("fusion checklist is the seven custom-event scenarios", () => {
   const doc = parseFusionUat(markdown);
-  assert.equal(doc.scenarios.length, 8);
+  assert.equal(doc.scenarios.length, 7);
   assert.deepEqual(
     doc.scenarios.map((scenario) => scenario.key),
     [
-      "snowflake-sync-limitation-confirmation",
       "application-start-open-application-form",
       "application-start-job-specific-application-modal",
       "application-submitted-open-form",
@@ -38,10 +37,9 @@ test("fusion checklist is eight clean scenarios", () => {
       "reconcile-existing-application-start-and-application-submitted",
     ],
   );
-  assert.equal(doc.scenarios[0].signoff, "confirm");
-  assert.equal(doc.scenarios[1].signoff, "pass");
+  assert.ok(doc.scenarios.every((scenario) => scenario.signoff === "pass"));
+  assert.equal(markdown.includes("Snowflake sync limitation confirmation"), false);
   assert.ok(doc.scenarios[0].steps.length >= 2);
-  assert.match(doc.scenarios[0].expected, /hourly/i);
   assert.ok(doc.sharedSetup.length >= 4);
   for (const phrase of BANNED) {
     assert.equal(markdown.includes(phrase), false, phrase);

@@ -4,7 +4,7 @@ export type FusionUatScenario = {
   setup: string;
   steps: string[];
   expected: string;
-  signoff: "confirm" | "pass";
+  signoff: "pass";
 };
 
 export type FusionUatDoc = {
@@ -67,7 +67,7 @@ export function parseFusionUat(markdown: string): FusionUatDoc {
       setup,
       steps,
       expected,
-      signoff: title.toLowerCase().includes("snowflake") ? "confirm" : "pass",
+      signoff: "pass",
     });
   }
 

@@ -32,31 +32,12 @@ export const FUSION_TRACKS: TrainingTrackMeta[] = [
     title: "HubSpot CRM and custom behavioral events",
     subtitle: "Fusion recruiting records",
     division: "Recruiting",
-    summary:
-      "Work Contacts, Companies, Jobs, Job Applications, Submissions, and Placements, then read custom behavioral events on the timeline and in Data Management.",
+    summary: "Read custom behavioral events on a contact timeline and on the associated job application, then inspect the event definitions.",
     roleFilterTags: ["Recruiter"],
     modules: [
       {
-        id: "fusion-crm-records",
-        code: "FUS-1",
-        title: "Navigating Fusion HubSpot records",
-        summary:
-          "Find a candidate, open the facility and job, then read the job application, submission stage timestamps, and placement rates.",
-        objective: "Move through Fusion's CRM objects and read the Bullhorn and staffing properties on each record.",
-        minutes: 8,
-        roleTags: ["Recruiter"],
-        defaultPersonaId: "recruiter",
-        takeaways: [
-          "Contacts are candidates. bullhorn_candidate_id is the upsert key, with specialty, recruiter, recent note, and application rollups.",
-          "Companies are facilities, keyed by bullhorn_client_corporation_id.",
-          "Jobs, Job Applications, Submissions, and Placements are custom objects. Submissions carry stage timestamps. Placements show bill_rate and pay_rate.",
-        ],
-        dos: RECRUITER_DOS,
-        donts: RECRUITER_DONTS,
-      },
-      {
         id: "fusion-timeline-events",
-        code: "FUS-2",
+        code: "FUS-1",
         title: "Custom behavioral events on the timeline",
         summary: "Filter a contact timeline to Custom Behavioral Events and read Application Start, Application Submitted, and the conversion click.",
         objective: "Confirm event name, page URL, UTM values, and session source on the contact and the job application.",
@@ -73,7 +54,7 @@ export const FUSION_TRACKS: TrainingTrackMeta[] = [
       },
       {
         id: "fusion-event-definitions",
-        code: "FUS-3",
+        code: "FUS-2",
         title: "Custom Behavioral Event definitions",
         summary: "Open Data Management > Custom Behavioral Events, inspect a definition, and confirm it is Active without changing it.",
         objective: "Read trigger type, tracked behavior, properties, and status on an existing event definition.",
