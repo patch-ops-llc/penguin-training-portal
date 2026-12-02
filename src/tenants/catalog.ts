@@ -1,4 +1,5 @@
 import { AMICO_QUOTING_TRACKS } from "@/curriculum/amico/quoting/tracks";
+import { FUSION_TRACKS } from "@/curriculum/fusion/scenarios";
 import type { TrainingModuleMeta, TrainingTrackMeta } from "./types";
 import { COMMON_DONTS, COMMON_DOS } from "./catalog-shared";
 
@@ -358,6 +359,7 @@ export function buildGenericTenantTrack(tenantSlug: string, tenantName: string, 
 
 export function getTenantTracks(tenantSlug: string, tenantName = tenantSlug.toUpperCase(), defaultTrackIds: string[] = []): TrainingTrackMeta[] {
   if (tenantSlug === "amico") return AMICO_TRACKS;
+  if (tenantSlug === "fusion") return FUSION_TRACKS;
   const ids = defaultTrackIds.length > 0 ? defaultTrackIds : [`${tenantSlug}-hubspot-101`];
   return ids.map((id) => buildGenericTenantTrack(tenantSlug, tenantName, id));
 }
@@ -365,6 +367,9 @@ export function getTenantTracks(tenantSlug: string, tenantName = tenantSlug.toUp
 export function getTrackMeta(tenantSlug: string, trackId: string, tenantName?: string): TrainingTrackMeta | undefined {
   if (tenantSlug === "amico") {
     return AMICO_TRACKS.find((t) => t.id === trackId);
+  }
+  if (tenantSlug === "fusion") {
+    return FUSION_TRACKS.find((t) => t.id === trackId);
   }
   return buildGenericTenantTrack(tenantSlug, tenantName ?? tenantSlug.toUpperCase(), trackId);
 }
