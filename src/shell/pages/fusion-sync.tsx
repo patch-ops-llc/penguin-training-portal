@@ -5,11 +5,11 @@ import { SNOWFLAKE_TABLES, SYNC_LOGS, SYNC_OBJECTS, SYNC_RECORDS, SYNC_RUNS, syn
 import { A, cx } from "../ui";
 
 const TABS = [
-  { id: "dashboard", label: "Dashboard", to: "/sync" },
-  { id: "records", label: "Records", to: "/sync/records" },
-  { id: "quality", label: "Data quality", to: "/sync/quality" },
-  { id: "mapping", label: "Mapping", to: "/sync/mapping" },
-  { id: "runs", label: "Runs & logs", to: "/sync/runs" },
+  { id: "dashboard", label: "Dashboard", to: "/sync-dashboard" },
+  { id: "records", label: "Records", to: "/sync-dashboard/records" },
+  { id: "quality", label: "Data quality", to: "/sync-dashboard/quality" },
+  { id: "mapping", label: "Mapping", to: "/sync-dashboard/mapping" },
+  { id: "runs", label: "Runs & logs", to: "/sync-dashboard/runs" },
 ] as const;
 
 function Shell({ tab, children }: { tab: string; children: React.ReactNode }) {
@@ -17,7 +17,12 @@ function Shell({ tab, children }: { tab: string; children: React.ReactNode }) {
     <div className="min-h-full bg-gray-100 text-gray-900" data-testid="fusion-sync-dashboard">
       <header className="bg-gray-950 px-6 py-4 text-white">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-[18px] font-semibold">Fusion · Snowflake → HubSpot</h1>
+          <div>
+            <h1 className="text-[18px] font-semibold">Fusion · Snowflake → HubSpot</h1>
+            <a href="/launchpad" data-testid="sync-exit-launchpad" className="text-[12px] text-gray-300 underline-offset-2 hover:text-white hover:underline">
+              Back to Penguin Training Launchpad
+            </a>
+          </div>
           <ModePill />
         </div>
         <nav className="mt-4 flex flex-wrap gap-1" aria-label="Sync dashboard">
@@ -239,7 +244,7 @@ function RecordsTab() {
           ))}
         </tbody>
       </table>
-      <button type="button" className="mt-3 text-[12px] font-semibold text-gray-700 underline" onClick={() => navigate("/sync/quality")}>
+      <button type="button" className="mt-3 text-[12px] font-semibold text-gray-700 underline" onClick={() => navigate("/sync-dashboard/quality")}>
         Export is a CSV of this filter. Open Data quality for the held-back rules.
       </button>
       {drawer ? <Drawer record={drawer} onClose={() => dispatch({ t: "ui", k: "fusion.sync.drawer", v: "" })} /> : null}
@@ -325,7 +330,7 @@ function QualityTab() {
       { t: "flag", k: "fusion.sync.quality.blocked" },
       { t: "ui", k: "fusion.sync.status", v: "Blocked" },
     ]);
-    navigate("/sync/records");
+    navigate("/sync-dashboard/records");
   };
   return (
     <Shell tab="quality">

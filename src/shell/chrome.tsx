@@ -16,6 +16,7 @@ import {
 import type { Notification } from "@/tenants/types";
 import { relative } from "./format";
 import { Icon, type IconName } from "./icons";
+import { FusionChrome } from "./fusion/chrome";
 import { BreezeCopilotPanel } from "./components/breeze-copilot-panel";
 import { PreferencesModal } from "./components/preferences-modal";
 import { SupportHelpDrawer } from "./components/support-help-drawer";
@@ -813,6 +814,8 @@ export function Chrome({ children }: { children: React.ReactNode }) {
     setHelpOpen(true);
     dispatch({ t: "flag", k: "help.opened" });
   };
+
+  if (fusion) return <FusionChrome>{children}</FusionChrome>;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-[#333333]">

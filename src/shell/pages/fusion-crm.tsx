@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useSeen, useShell } from "@/store/store";
 import {
   FUSION_APPLICATIONS,
@@ -259,11 +260,15 @@ function Timeline({ contactId, applicationId }: { contactId: string; application
                 <p className="mt-1 text-[12px] text-[#516f90]">{event.whenLabel}</p>
                 {open ? (
                   <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] text-[#33475b]">
+                    {event.stage ? <div><dt className="text-[#7c98b6]">stage</dt><dd>{event.stage}</dd></div> : null}
+                    {event.division ? <div><dt className="text-[#7c98b6]">division</dt><dd>{event.division}</dd></div> : null}
+                    {event.loggedIn ? <div><dt className="text-[#7c98b6]">logged_in</dt><dd>{event.loggedIn}</dd></div> : null}
+                    {event.sessionUtmSource ? <div><dt className="text-[#7c98b6]">session_utm_source</dt><dd>{event.sessionUtmSource}</dd></div> : null}
                     <div><dt className="text-[#7c98b6]">utm_source</dt><dd>{event.utmSource || "—"}</dd></div>
                     <div><dt className="text-[#7c98b6]">utm_medium</dt><dd>{event.utmMedium || "—"}</dd></div>
                     <div><dt className="text-[#7c98b6]">utm_campaign</dt><dd>{event.utmCampaign || "—"}</dd></div>
                     <div><dt className="text-[#7c98b6]">session source</dt><dd>{event.sessionSource || "—"}</dd></div>
-                    <div className="col-span-2"><dt className="text-[#7c98b6]">page URL</dt><dd className="break-all">{event.pageUrl}</dd></div>
+                    <div className="col-span-2"><dt className="text-[#7c98b6]">page_url</dt><dd className="break-all">{event.pageUrl}</dd></div>
                   </dl>
                 ) : null}
               </button>
@@ -311,35 +316,58 @@ function RecordFrame({
 export function FusionContactRecord({ id }: { id: string }) {
   const contact = contactById(id);
   useSeen(`seen.fusion.contact.${id}`, Boolean(contact));
+  const [tab, setTab] = useState<"overview" | "activities">("activities");
   if (!contact) return <Missing label="Contact" />;
   const applications = FUSION_APPLICATIONS.filter((row) => row.contactId === id);
-  const submissions = FUSION_SUBMISSIONS.filter((row) => row.contactId === id);
   const placements = FUSION_PLACEMENTS.filter((row) => row.contactId === id);
   return (
-    <RecordFrame
-      crumb="Contacts"
-      title={contactName(contact)}
-      properties={[
-        { label: "Email", internalName: "email", value: contact.email },
-        { label: "Phone", internalName: "phone", value: contact.phone },
-        { label: "Bullhorn candidate ID", internalName: "bullhorn_candidate_id", value: contact.bullhornCandidateId },
-        { label: "Specialty", internalName: "specialty", value: contact.specialty },
-        { label: "Recruiter", internalName: "primary_recruiter_email_snowflake", value: `${contact.recruiter} · ${contact.recruiterEmail}` },
-        { label: "Recent note", internalName: "recent_note_type_snowflake", value: contact.recentNote },
-        { label: "Recent note date", internalName: "recent_note_date_snowflake", value: contact.recentNoteDate },
-        { label: "Application submissions", internalName: "total_application_submissions", value: contact.totalApplicationSubmissions },
-        { label: "Most recent application", internalName: "most_recent_application_date_snowflake", value: contact.mostRecentApplicationDate },
-        { label: "Quick-apply count", internalName: "fms_application_count", value: contact.fmsApplicationCount },
-        { label: "Last quick apply", internalName: "fms_last_application_date", value: contact.fmsLastApplicationDate },
-      ]}
-      associations={[
-        { title: "Job Applications", items: applications.map((row) => ({ label: row.applicationUid, to: `/job-applications/${row.id}` })) },
-        { title: "Submissions", items: submissions.map((row) => ({ label: row.bullhornSubmissionId, to: `/submissions/${row.id}` })) },
-        { title: "Placements", items: placements.map((row) => ({ label: row.placementId, to: `/placements/${row.id}` })) },
-      ]}
-    >
-      <Timeline contactId={id} />
-    </RecordFrame>
+    <div className="hs-record-3pane" data-testid="fusion-record">
+      <aside className="hs-record-left hs-scroll">
+        <div className="p-4">
+          <A to="/contacts" className="inline-flex items-center gap-1 text-[12.5px] text-[#006865]">‹ Contacts</A>
+          <h1 className="mt-3 text-[20px] font-bold text-[#33475b]">{contactName(contact)}</h1>
+          <p className="truncate text-[13px] text-[#006865]">{contact.email}</p>
+          <p className="mt-1 text-[12.5px] text-[#516f90]">{contact.specialty} · {contact.city}, {contact.state}</p>
+        </div>
+        <div className="border-t border-[#dfe3eb] px-4 py-3">
+          <p className="text-[13px] font-bold text-[#33475b]">About this contact</p>
+          <dl className="mt-2 space-y-2 text-[12.5px]">
+            <div><dt className="text-[#7c98b6]">Email</dt><dd>{contact.email}</dd></div>
+            <div><dt className="text-[#7c98b6]">Phone</dt><dd>{contact.phone}</dd></div>
+            <div><dt className="text-[#7c98b6]">bullhorn_candidate_id</dt><dd>{contact.bullhornCandidateId}</dd></div>
+            <div><dt className="text-[#7c98b6]">Specialty</dt><dd>{contact.specialty}</dd></div>
+            <div><dt className="text-[#7c98b6]">Lifecycle</dt><dd>{contact.lifecycle}</dd></div>
+            <div><dt className="text-[#7c98b6]">Recruiter</dt><dd>{contact.recruiter}</dd></div>
+          </dl>
+        </div>
+      </aside>
+      <section className="hs-record-center hs-scroll">
+        <div className="flex gap-6 border-b border-[#dfe3eb] bg-white px-5 pt-3 text-[14px]">
+          <button type="button" data-testid="record-tab-overview" onClick={() => setTab("overview")} className={tab === "overview" ? "-mb-px border-b-2 border-[#1f1f1f] pb-2 font-semibold" : "pb-2 text-[#516f90]"}>Overview</button>
+          <button type="button" data-testid="record-tab-activities" onClick={() => setTab("activities")} className={tab === "activities" ? "-mb-px border-b-2 border-[#1f1f1f] pb-2 font-semibold" : "pb-2 text-[#516f90]"}>Activities</button>
+        </div>
+        {tab === "overview" ? (
+          <div className="grid grid-cols-3 gap-3 p-5">
+            {[
+              ["Specialty", contact.specialty],
+              ["Lifecycle", contact.lifecycle],
+              ["Applications", contact.fmsApplicationCount],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-md bg-white p-3">
+                <p className="text-[11px] font-semibold uppercase text-[#516f90]">{label}</p>
+                <p className="mt-1 text-[16px] font-semibold text-[#33475b]">{value}</p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <Timeline contactId={id} />
+        )}
+      </section>
+      <aside className="hs-record-right hs-scroll" data-testid="fusion-associations">
+        <Assoc title="Job Applications" items={applications.map((row) => ({ label: row.applicationUid, to: `/job-applications/${row.id}` }))} />
+        <Assoc title="Placements" items={placements.map((row) => ({ label: row.placementId, to: `/placements/${row.id}` }))} />
+      </aside>
+    </div>
   );
 }
 
