@@ -4,7 +4,8 @@ import { useShell } from "@/store/store";
 import { Button } from "../ui";
 
 export function PreferencesModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { world, dispatch, navigate } = useShell();
+  const { world, dispatch, navigate, pack } = useShell();
+  const fusion = pack.tenantSlug === "fusion";
   if (!open) return null;
 
   const p = world.profile;
@@ -50,7 +51,7 @@ export function PreferencesModal({ open, onClose }: { open: boolean; onClose: ()
               data-testid="prefs-deal-stage"
               onChange={(e) => dispatch({ t: "profile.update", patch: { noisyPropertyAlerts: !e.target.checked } })}
             />
-            Deal stage change notifications for my owned deals
+            {fusion ? "Application status notifications for candidates I own" : "Deal stage change notifications for my owned deals"}
           </label>
           <label className="flex items-center gap-2">
             <input
@@ -59,7 +60,7 @@ export function PreferencesModal({ open, onClose }: { open: boolean; onClose: ()
               data-testid="prefs-outlook-connected"
               onChange={(e) => dispatch({ t: "profile.update", patch: { outlookConnected: e.target.checked } })}
             />
-            Connected Outlook 365 signature for tracked sales email
+            {fusion ? "Connected Outlook 365 for recruiter email" : "Connected Outlook 365 signature for tracked sales email"}
           </label>
         </div>
         <footer className="flex justify-end gap-2 border-t border-[#dfe3eb] px-5 py-3">

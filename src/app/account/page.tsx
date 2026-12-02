@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { inputClass, primaryButton } from "@/components/auth-card";
+import { CustomEventsNavLink } from "@/components/custom-events-nav-link";
 import { GoLiveNavLink } from "@/components/go-live-nav-link";
 import { PenguinLogo } from "@/components/brand";
 import { TenantLogo } from "@/components/tenant-logo";
@@ -59,7 +60,11 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
             <PenguinLogo height={18} />
           </span>
           <div className="ml-auto flex flex-wrap items-center gap-2">
-            <GoLiveNavLink className="inline-flex items-center gap-1.5 rounded-md border border-[#cfcbe0] bg-[#faf9fd] px-3 py-1.5 text-[13px] font-semibold text-penguin hover:bg-penguin-soft" />
+            {navTenantSlug === "fusion" ? (
+              <CustomEventsNavLink className="inline-flex items-center gap-1.5 rounded-md border border-[#cfcbe0] bg-[#faf9fd] px-3 py-1.5 text-[13px] font-semibold text-penguin hover:bg-penguin-soft" />
+            ) : (
+              <GoLiveNavLink className="inline-flex items-center gap-1.5 rounded-md border border-[#cfcbe0] bg-[#faf9fd] px-3 py-1.5 text-[13px] font-semibold text-penguin hover:bg-penguin-soft" />
+            )}
             <Link
               href="/launchpad"
               data-testid="account-back-launchpad"

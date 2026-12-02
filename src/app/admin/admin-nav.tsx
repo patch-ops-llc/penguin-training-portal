@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export function AdminNav({ isPenguinAdmin }: { isPenguinAdmin: boolean }) {
+export function AdminNav({ isPenguinAdmin, tenantSlug }: { isPenguinAdmin: boolean; tenantSlug?: string | null }) {
   const pathname = usePathname();
+  const fusion = tenantSlug === "fusion";
   const items: { href: string; label: string; exact: boolean; testId?: string }[] = [
     { href: "/admin", label: "Users & invites", exact: true },
-    { href: "/knowledge", label: "Knowledge library", exact: false },
-    { href: "/go-live-readiness", label: "Go-live readiness", exact: false, testId: "nav-golive-readiness-link" },
+    ...(fusion ? [] : [{ href: "/knowledge", label: "Knowledge library", exact: false }]),
+    fusion
+      ? { href: "/custom-events-uat", label: "Custom events UAT", exact: false, testId: "nav-custom-events-uat-link" }
+      : { href: "/go-live-readiness", label: "Go-live readiness", exact: false, testId: "nav-golive-readiness-link" },
     { href: "/admin/progress", label: "Completion matrix", exact: false },
     { href: "/admin/attempts", label: "Module attempts", exact: false },
     { href: "/admin/activity", label: "Access log", exact: false },

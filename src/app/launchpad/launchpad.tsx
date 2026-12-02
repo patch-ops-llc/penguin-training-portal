@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { TenantLockup } from "@/components/brand";
+import { CustomEventsNavLink } from "@/components/custom-events-nav-link";
 import { GoLiveNavLink } from "@/components/go-live-nav-link";
 import { AMICO_BRAND, TenantLogo } from "@/components/tenant-logo";
 import { emitEvent } from "@/lib/beacon";
@@ -345,14 +346,20 @@ export function Launchpad({
             <Link href="/account" className="text-ink-soft hover:text-ink hover:underline" title="Account settings">
               {user.name ?? user.email}
             </Link>
-            <Link
-              href="/knowledge"
-              data-testid="nav-knowledge-link"
-              className="rounded-md border border-line px-2.5 py-1 font-penguin text-[12.5px] font-semibold text-ink-soft hover:bg-surface-subtle hover:text-ink"
-            >
-              Knowledge Library
-            </Link>
-            <GoLiveNavLink className="rounded-md border border-line px-2.5 py-1 font-penguin text-[12.5px] font-semibold text-ink-soft hover:bg-surface-subtle hover:text-ink" />
+            {tenant.slug === "fusion" ? null : (
+              <Link
+                href="/knowledge"
+                data-testid="nav-knowledge-link"
+                className="rounded-md border border-line px-2.5 py-1 font-penguin text-[12.5px] font-semibold text-ink-soft hover:bg-surface-subtle hover:text-ink"
+              >
+                Knowledge Library
+              </Link>
+            )}
+            {tenant.slug === "fusion" ? (
+              <CustomEventsNavLink className="rounded-md border border-line px-2.5 py-1 font-penguin text-[12.5px] font-semibold text-ink-soft hover:bg-surface-subtle hover:text-ink" />
+            ) : (
+              <GoLiveNavLink className="rounded-md border border-line px-2.5 py-1 font-penguin text-[12.5px] font-semibold text-ink-soft hover:bg-surface-subtle hover:text-ink" />
+            )}
             {isAdmin ? (
               <Link
                 href="/admin"
@@ -407,13 +414,17 @@ export function Launchpad({
               <kbd className="rounded border border-line bg-surface-subtle px-1.5 py-0.5 text-[11.5px] font-semibold text-ink">H</kbd> for{" "}
               {tenant.name} process callouts, or use <strong className="font-semibold text-ink">Show me</strong> whenever you want guided help.
             </p>
-            <Link
-              href="/knowledge"
-              data-testid="launchpad-knowledge-cta"
-              className="mt-4 inline-flex items-center gap-2 rounded-md bg-penguin px-4 py-2 font-penguin text-[13px] font-semibold text-white hover:bg-penguin-strong"
-            >
-              Open Knowledge Library — official guides &amp; handover docs
-            </Link>
+            {tenant.slug === "fusion" ? (
+              <CustomEventsNavLink className="mt-4 inline-flex items-center gap-2 rounded-md bg-penguin px-4 py-2 font-penguin text-[13px] font-semibold text-white hover:bg-penguin-strong" />
+            ) : (
+              <Link
+                href="/knowledge"
+                data-testid="launchpad-knowledge-cta"
+                className="mt-4 inline-flex items-center gap-2 rounded-md bg-penguin px-4 py-2 font-penguin text-[13px] font-semibold text-white hover:bg-penguin-strong"
+              >
+                Open Knowledge Library — official guides &amp; handover docs
+              </Link>
+            )}
           </div>
           <div className="min-w-[240px] rounded-[10px] border border-line bg-surface-subtle px-5 py-4">
             <div className="text-[12px] font-medium text-ink-muted">Required curriculum progress</div>
@@ -432,8 +443,12 @@ export function Launchpad({
         {/* Track category + division quoting filters */}
         <div className="mt-7 space-y-3" data-testid="launchpad-track-filters">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter training tracks by category">
-            {TRACK_CATEGORIES.map((cat) => {
+            {(tenant.slug === "fusion"
+              ? TRACK_CATEGORIES.filter((cat) => cat.id === "all" || tracks.some((track) => (track.category ?? "core") === cat.id))
+              : TRACK_CATEGORIES
+            ).map((cat) => {
               const active = trackCategory === cat.id;
+              const label = tenant.slug === "fusion" && cat.id === "core" ? "Custom events" : cat.label;
               return (
                 <button
                   key={cat.id}
@@ -444,7 +459,7 @@ export function Launchpad({
                     active ? "bg-brand text-white" : "border border-line bg-surface text-ink-soft hover:bg-surface-sunken"
                   }`}
                 >
-                  {cat.label}
+                  {label}
                 </button>
               );
             })}
@@ -474,7 +489,10 @@ export function Launchpad({
         {/* Role filter pills + Search */}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter modules by job role">
-            {ROLE_FILTERS.map((rf) => {
+            {(tenant.slug === "fusion"
+              ? ["All roles", ...Array.from(new Set(tracks.flatMap((track) => track.modules.flatMap((mod) => mod.roleTags))))]
+              : ROLE_FILTERS
+            ).map((rf) => {
               const active = roleFilter === rf;
               return (
                 <button
@@ -522,7 +540,9 @@ export function Launchpad({
       <footer className="mt-14 border-t border-line bg-surface py-5 text-[12px] text-ink-muted">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-8">
           <span>
-            Interactive {tenant.name} training sandbox · All CRM data shown is synthetic training data; no changes affect production HubSpot, Epicor, or Oracle.
+            {tenant.slug === "fusion"
+              ? `Fusion Medical Staffing training sandbox · Sample candidates, facilities, jobs, applications, submissions, and placements. Production checks run on fusionmedstaff.com.`
+              : `Interactive ${tenant.name} training sandbox · All CRM data shown is synthetic training data; no changes affect production HubSpot, Epicor, or Oracle.`}
           </span>
           <span>Keyboard shortcuts inside modules: H coaching callouts · R reset module</span>
         </div>

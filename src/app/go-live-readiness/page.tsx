@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { requireUser, resolveActiveTenant } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { markdownWithoutOpen, openLinesFromMarkdown, signerForUser, signerIdFromStored } from "@/lib/go-live-uat";
@@ -17,6 +18,7 @@ function loadTrackerMarkdown(): string {
 export default async function GoLiveReadinessPage() {
   const user = await requireUser();
   const tenant = await resolveActiveTenant(user);
+  if (tenant?.slug === "fusion") redirect("/custom-events-uat");
   const brandMeta =
     tenant?.brandMeta && typeof tenant.brandMeta === "object" && !Array.isArray(tenant.brandMeta)
       ? (tenant.brandMeta as Record<string, unknown>)

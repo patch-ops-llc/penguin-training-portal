@@ -23,8 +23,24 @@ const REPLIES: Record<string, string> = {
     "Log email from the Deal record so Company, Contact, and Deal associations attach automatically. Mention quote number, revision, and follow-up date. Set a Task due in 3 business days if no buyer reply.",
 };
 
+const FUSION_SUGGESTED = [
+  "Where do application events show up?",
+  "What is the Snowflake sync cadence?",
+  "Which contact should I use for UAT?",
+] as const;
+
+const FUSION_REPLIES: Record<string, string> = {
+  "Where do application events show up?":
+    "Find the test contact in production HubSpot portal 2305717 and open the activity timeline. For a submit, also open the associated Application record. These sample records are Riley Chen, not a real candidate.",
+  "What is the Snowflake sync cadence?":
+    "Snowflake sync into HubSpot is hourly. The 15–30 minute cadence is not what is running. HubSpot can poll faster. Fusion controls the Snowflake side.",
+  "Which contact should I use for UAT?":
+    "Use one test email your team controls, and that is not a real candidate. Use it on every scenario so the events land on one contact. Site: fusionmedstaff.com.",
+};
+
 export function BreezeCopilotPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { persona, dispatch } = useShell();
+  const { persona, dispatch, pack } = useShell();
+  const fusion = pack.tenantSlug === "fusion";
   const [prompt, setPrompt] = useState("");
   const [reply, setReply] = useState<string | null>(null);
 
@@ -32,9 +48,11 @@ export function BreezeCopilotPanel({ open, onClose }: { open: boolean; onClose: 
 
   function ask(text: string) {
     setPrompt(text);
-    const grounded =
-      REPLIES[text] ??
-      "For AMICO: search HubSpot before creating records, respect division deal ownership, and use the Training Portal Guide drawer for step-by-step checklists. Escalate duplicate merges and ERP quote edits to your NSM.";
+    const grounded = fusion
+      ? (FUSION_REPLIES[text] ??
+        "For Fusion: check the test contact timeline in production HubSpot portal 2305717. Do not change the forms on fusionmedstaff.com. Sample records in this shell are candidates, facilities, jobs, applications, submissions, and placements.")
+      : (REPLIES[text] ??
+        "For AMICO: search HubSpot before creating records, respect division deal ownership, and use the Training Portal Guide drawer for step-by-step checklists. Escalate duplicate merges and ERP quote edits to your NSM.");
     setReply(grounded);
     dispatch({ t: "flag", k: "breeze.asked" });
   }
@@ -59,7 +77,7 @@ export function BreezeCopilotPanel({ open, onClose }: { open: boolean; onClose: 
           </p>
           <div className="space-y-2">
             <p className="text-[12px] font-semibold uppercase tracking-wide text-[#7c98b6]">Suggested prompts</p>
-            {SUGGESTED.map((s, idx) => (
+            {(fusion ? FUSION_SUGGESTED : SUGGESTED).map((s, idx) => (
               <button
                 key={s}
                 type="button"

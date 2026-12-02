@@ -2,8 +2,8 @@ import { FUSION_TRACKS } from "@/curriculum/fusion/scenarios";
 import type { Pack } from "@/tenants/types";
 
 /**
- * Checklist pack for the Fusion production UAT track.
- * No CRM records: scenarios run on fusionmedstaff.com, not in a practice sandbox.
+ * Fusion training pack. Staffing records live in fusion/records.ts.
+ * This pack does not carry deals, Epicor quotes, pipelines, or projects.
  */
 export function buildFusionPack(trackId: string): Pack {
   const track = FUSION_TRACKS.find((item) => item.id === trackId) ?? FUSION_TRACKS[0];
@@ -56,22 +56,9 @@ export function buildFusionPack(trackId: string): Pack {
       outlookEmail: "uat-tester@fusionmedstaff.com",
       outlookAddInInstalled: false,
     },
-    // Empty of records. One unused pipeline keeps the shared shell from throwing if Create deal is opened.
-    pipelines: [
-      {
-        id: "not-used",
-        name: "Not used — test on fusionmedstaff.com",
-        division: "Production UAT",
-        archetype: "transactional",
-        quotingRoute: "None",
-        stages: [{ id: "not-used", label: "Not used", probability: 0 }],
-      },
-    ],
+    pipelines: [],
     savedDealViews: [],
-    projectPipelines: [
-      { id: "project-pipeline", name: "Not used", stages: [{ id: "not-used", label: "Not used" }] },
-      { id: "delivery-board", name: "Not used", stages: [{ id: "not-used", label: "Not used" }] },
-    ],
+    projectPipelines: [],
     companies: [],
     contacts: [],
     deals: [],

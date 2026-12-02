@@ -22,10 +22,16 @@ import { CompanyRecord, ContactRecord, DealRecord } from "./pages/records";
 import { SegmentRecord, SegmentsIndex } from "./pages/segments";
 import { MarketingEmailIndex } from "./pages/marketing-email";
 import { WorkflowPage } from "./pages/workflow";
+import { FusionWorkspace } from "./pages/fusion-workspace";
 
 export function Routes() {
-  const { route } = useShell();
+  const { route, pack } = useShell();
   const [section, id] = route.segments;
+
+  if (pack.tenantSlug === "fusion") {
+    if (section === "profile") return <ProfilePage />;
+    return <FusionWorkspace section={section} id={id} />;
+  }
 
   switch (section) {
     case "profile":

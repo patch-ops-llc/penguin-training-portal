@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { TenantLockup } from "@/components/brand";
+import { CustomEventsNavLink } from "@/components/custom-events-nav-link";
 import { GoLiveNavLink } from "@/components/go-live-nav-link";
 import { TenantLogo } from "@/components/tenant-logo";
 import type { KnowledgeDocumentPublic } from "@/lib/knowledge/serialize";
@@ -76,7 +77,11 @@ export function KnowledgeLibrary({
             >
               Knowledge Library
             </Link>
-            <GoLiveNavLink className="rounded-md border border-line px-2.5 py-1 font-medium text-ink-soft hover:bg-surface-subtle" />
+            {tenant.slug === "fusion" ? (
+              <CustomEventsNavLink className="rounded-md border border-line px-2.5 py-1 font-medium text-ink-soft hover:bg-surface-subtle" />
+            ) : (
+              <GoLiveNavLink className="rounded-md border border-line px-2.5 py-1 font-medium text-ink-soft hover:bg-surface-subtle" />
+            )}
             {isAdmin ? (
               <Link href="/admin" className="rounded-md border border-line px-2.5 py-1 text-ink-soft hover:bg-surface-subtle">
                 Admin
@@ -99,8 +104,9 @@ export function KnowledgeLibrary({
               </div>
               <h1 className="font-display text-[26px] font-bold text-ink">Knowledge Library</h1>
               <p className="mt-1.5 text-[14px] text-ink-soft">
-                Read step-by-step AMICO training guides and division handover documents in the portal, or download the original{" "}
-                <span className="font-medium text-ink">.docx</span> files for offline reference.
+                {tenant.slug === "fusion"
+                  ? "Fusion has no knowledge documents yet. Custom event sign-off is on the Custom events UAT checklist."
+                  : "Read step-by-step AMICO training guides and division handover documents in the portal, or download the original .docx files for offline reference."}
               </p>
             </div>
             {isAdmin ? (
@@ -142,6 +148,8 @@ export function KnowledgeLibrary({
             className="w-full rounded-[10px] border border-line bg-surface px-4 py-2.5 text-[14px] shadow-sm"
           />
 
+          {tenant.slug === "fusion" ? null : (
+          <>
           <div className="flex flex-wrap gap-1.5" data-testid="knowledge-category-filters">
             {KNOWLEDGE_CATEGORY_FILTERS.map((f) => (
               <button
@@ -173,6 +181,8 @@ export function KnowledgeLibrary({
               </button>
             ))}
           </div>
+          </>
+          )}
         </div>
 
         <p className="mt-4 text-[13px] text-ink-muted" data-testid="knowledge-result-count">
