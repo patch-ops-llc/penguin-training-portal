@@ -34,11 +34,11 @@ export const AMICO_DIVISIONS = [
 
 export const AMICO_DEFAULT_TRACKS = ["amico-hubspot-101", "amico-security-fence", "amico-email"];
 
-export const FUSION_DIVISIONS = ["Production UAT"];
-export const FUSION_DEFAULT_TRACKS = ["fusion-custom-events-uat"];
+export const FUSION_DIVISIONS = ["Recruiting", "Data sync"];
+export const FUSION_DEFAULT_TRACKS = ["fusion-hubspot-crm", "fusion-sync-dashboard"];
 
 const FUSION_BRAND = {
-  subtitle: "Custom Events Production UAT",
+  subtitle: "HubSpot CRM and Snowflake sync",
   accentColor: "#0b6e6e",
   cobrandLabel: "Fusion Medical Staffing × HubSpot | Trained by Penguin Strategies",
   hubId: "2305717",

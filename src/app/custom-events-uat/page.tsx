@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { forbidden, redirect } from "next/navigation";
 import { requireUser, resolveActiveTenant } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { markdownWithoutOpen, openLinesFromMarkdown } from "@/lib/go-live-uat";
+import { parseFusionUat } from "@/lib/fusion-uat";
 import { ChecklistView } from "./checklist-view";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +35,7 @@ export default async function CustomEventsUatPage() {
       ? (tenant.brandMeta as Record<string, unknown>)
       : {};
   const accentColor = typeof brandMeta.accentColor === "string" ? brandMeta.accentColor : "#0b6e6e";
-  const markdown = loadChecklist();
+  const doc = parseFusionUat(loadChecklist());
   const stored = await db.uatChecklistSignoff.findMany({
     where: { tenantSlug: "fusion" },
     select: { itemKey: true, result: true, notes: true, actorName: true, signedAt: true },
@@ -45,9 +45,7 @@ export default async function CustomEventsUatPage() {
     <ChecklistView
       user={{ email: user.email, name: user.name, role: user.role }}
       tenant={{ slug: tenant.slug, name: tenant.name, accentColor }}
-      markdown={markdown}
-      body={markdownWithoutOpen(markdown)}
-      openLines={openLinesFromMarkdown(markdown)}
+      doc={doc}
       signoffs={stored.map((row) => ({
         itemKey: row.itemKey,
         result: row.result,

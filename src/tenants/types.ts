@@ -496,7 +496,7 @@ export type TrainingModuleMeta = {
   donts: string[];
 };
 
-export type TrainingTrackCategory = "core" | "division-handover" | "division-quoting" | "email";
+export type TrainingTrackCategory = "core" | "division-handover" | "division-quoting" | "email" | "sync";
 
 export type TrainingTrackMeta = {
   id: string;

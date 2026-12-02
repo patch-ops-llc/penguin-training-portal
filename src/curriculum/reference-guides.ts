@@ -1,6 +1,5 @@
 import { scriptFor } from "@/curriculum";
 import { quotingGuideForTrack } from "@/curriculum/amico/quoting";
-import type { TrainingStep } from "@/curriculum/types";
 import type { Pack, TrainingModuleMeta } from "@/tenants/types";
 
 export type ModuleReferenceGuide = {
@@ -22,27 +21,16 @@ function checklistFromModule(pack: Pack, module: TrainingModuleMeta): string[] {
   });
 }
 
-function stepHint(step: TrainingStep): string {
-  return typeof step.hint === "string" ? step.hint : step.title;
-}
-
-/** Fusion UAT modules keep setup, steps, expected result, and sign-off as written. */
 function fusionReferenceGuide(pack: Pack, module: TrainingModuleMeta): ModuleReferenceGuide {
-  const script = scriptFor(module.id, pack);
-  const byId = (id: string) => script.steps.find((step) => step.id === id);
-  const setup = byId("setup");
-  const expected = byId("expected");
-  const signoff = byId("signoff");
-  const steps = script.steps.filter((step) => step.id.startsWith("step-"));
   return {
     moduleTitle: module.title,
     moduleCode: module.code,
     trackTitle: pack.track.title,
     subtitle: pack.track.subtitle,
-    beforeYouStart: setup ? stepHint(setup).split("\n").filter(Boolean) : [module.summary],
-    howItWorks: expected ? [stepHint(expected)] : module.takeaways,
-    checklist: steps.map((step) => step.title),
-    dosDontsAutomations: signoff ? [stepHint(signoff)] : [],
+    beforeYouStart: [module.summary, `Learning objective: ${module.objective}`],
+    howItWorks: module.takeaways,
+    checklist: checklistFromModule(pack, module),
+    dosDontsAutomations: [...module.dos.map((item) => `Do: ${item}`), ...module.donts.map((item) => `Don't: ${item}`)],
   };
 }
 

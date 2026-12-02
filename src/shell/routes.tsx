@@ -22,7 +22,22 @@ import { CompanyRecord, ContactRecord, DealRecord } from "./pages/records";
 import { SegmentRecord, SegmentsIndex } from "./pages/segments";
 import { MarketingEmailIndex } from "./pages/marketing-email";
 import { WorkflowPage } from "./pages/workflow";
-import { FusionWorkspace } from "./pages/fusion-workspace";
+import {
+  FusionApplicationRecord,
+  FusionApplicationsIndex,
+  FusionCompaniesIndex,
+  FusionCompanyRecord,
+  FusionContactRecord,
+  FusionContactsIndex,
+  FusionJobRecord,
+  FusionJobsIndex,
+  FusionPlacementRecord,
+  FusionPlacementsIndex,
+  FusionSubmissionRecord,
+  FusionSubmissionsIndex,
+} from "./pages/fusion-crm";
+import { FusionEventDefinition, FusionEventsIndex } from "./pages/fusion-events";
+import { FusionSyncApp } from "./pages/fusion-sync";
 
 export function Routes() {
   const { route, pack } = useShell();
@@ -30,7 +45,14 @@ export function Routes() {
 
   if (pack.tenantSlug === "fusion") {
     if (section === "profile") return <ProfilePage />;
-    return <FusionWorkspace section={section} id={id} />;
+    if (section === "companies") return id ? <FusionCompanyRecord id={id} /> : <FusionCompaniesIndex />;
+    if (section === "jobs") return id ? <FusionJobRecord id={id} /> : <FusionJobsIndex />;
+    if (section === "job-applications") return id ? <FusionApplicationRecord id={id} /> : <FusionApplicationsIndex />;
+    if (section === "submissions") return id ? <FusionSubmissionRecord id={id} /> : <FusionSubmissionsIndex />;
+    if (section === "placements") return id ? <FusionPlacementRecord id={id} /> : <FusionPlacementsIndex />;
+    if (section === "events") return id ? <FusionEventDefinition id={id} /> : <FusionEventsIndex />;
+    if (section === "sync") return <FusionSyncApp tab={id} />;
+    return id ? <FusionContactRecord id={id} /> : <FusionContactsIndex />;
   }
 
   switch (section) {

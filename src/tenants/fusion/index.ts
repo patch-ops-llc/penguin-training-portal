@@ -1,4 +1,4 @@
-import { FUSION_TRACKS } from "@/curriculum/fusion/scenarios";
+import { FUSION_TRACKS } from "@/curriculum/fusion/tracks";
 import type { Pack } from "@/tenants/types";
 
 /**
@@ -31,18 +31,29 @@ export function buildFusionPack(trackId: string): Pack {
       quotes: false,
       workflows: false,
     },
-    defaultPersonaId: "uat-tester",
+    defaultPersonaId: track.modules[0]?.defaultPersonaId ?? "recruiter",
     personas: [
       {
-        id: "uat-tester",
-        name: "UAT Tester",
-        title: "Production UAT",
-        email: "uat-tester@fusionmedstaff.com",
-        viewAs: "UAT",
+        id: "recruiter",
+        name: "Jordan Hale",
+        title: "Recruiter",
+        email: "jordan.hale@fusionmedstaff.com",
+        viewAs: "Recruiter",
         color: "#0b6e6e",
-        division: "Production UAT",
-        team: "Production UAT",
+        division: "Recruiting",
+        team: "Recruiting",
         permissionSet: "sales-rep",
+      },
+      {
+        id: "sync-operator",
+        name: "Morgan Ellis",
+        title: "Sync operator",
+        email: "morgan.ellis@fusionmedstaff.com",
+        viewAs: "Sync operator",
+        color: "#33475b",
+        division: "Data sync",
+        team: "Data sync",
+        permissionSet: "sales-manager",
       },
     ],
     defaultProfile: {
@@ -53,7 +64,7 @@ export function buildFusionPack(trackId: string): Pack {
       mentionAlerts: false,
       noisyPropertyAlerts: false,
       outlookConnected: false,
-      outlookEmail: "uat-tester@fusionmedstaff.com",
+      outlookEmail: "jordan.hale@fusionmedstaff.com",
       outlookAddInInstalled: false,
     },
     pipelines: [],

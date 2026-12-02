@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { CustomEventsNavLink } from "@/components/custom-events-nav-link";
 import { TenantLockup } from "@/components/brand";
-import { buildToc, KnowledgeMarkdown } from "@/components/knowledge-markdown";
-import type { OpenLine } from "@/lib/go-live-uat";
-import { signFusionUatLine } from "./actions";
+import type { FusionUatDoc } from "@/lib/fusion-uat";
+import { clearFusionUatLine, signFusionUatLine } from "./actions";
 
 export type UatSignoff = {
   itemKey: string;
@@ -25,23 +24,30 @@ const CONFIRMED = [
   { id: "not-confirmed", label: "Not confirmed" },
 ] as const;
 
+function choiceLabel(result: string): string {
+  if (result === "pass") return "Pass";
+  if (result === "fail") return "Fail";
+  if (result === "confirmed") return "Confirmed";
+  if (result === "not-confirmed") return "Not confirmed";
+  return result;
+}
+
 export function ChecklistView({
   user,
   tenant,
-  markdown,
-  body,
-  openLines,
+  doc,
   signoffs,
 }: {
   user: { email: string; name: string | null; role: "PENGUIN_ADMIN" | "CLIENT_ADMIN" | "TRAINEE" };
   tenant: { slug: string; name: string; accentColor: string };
-  markdown: string;
-  body: string;
-  openLines: OpenLine[];
+  doc: FusionUatDoc;
   signoffs: UatSignoff[];
 }) {
   const isAdmin = user.role === "PENGUIN_ADMIN" || user.role === "CLIENT_ADMIN";
-  const toc = buildToc(markdown).filter((entry) => entry.level === 2);
+  const toc = [
+    { id: "shared-setup", text: "Shared setup" },
+    ...doc.scenarios.map((scenario) => ({ id: scenario.key, text: scenario.title })),
+  ];
 
   return (
     <div className="min-h-screen bg-surface-subtle text-ink" data-testid="custom-events-uat">
@@ -71,78 +77,92 @@ export function ChecklistView({
           <h1 className="mt-1 font-display text-[26px] font-bold text-ink" data-testid="custom-events-uat-title">
             Custom events UAT
           </h1>
-          <p className="mt-2 max-w-[40rem] text-[15px] leading-relaxed text-ink-soft">
-            Production sign-off for Fusion custom events on fusionmedstaff.com, HubSpot portal 2305717. The training track is separate and stays on the launchpad.
-          </p>
+          <p className="mt-2 max-w-[44rem] whitespace-pre-line text-[15px] leading-relaxed text-ink-soft">{doc.intro}</p>
         </section>
 
         <nav className="mt-5 flex flex-wrap gap-2 print:hidden" aria-label="On this page" data-testid="custom-events-uat-toc">
           {toc.map((entry) => (
-            <a
-              key={entry.id}
-              href={`#${entry.id}`}
-              className="rounded-full border border-line bg-surface px-3 py-1.5 text-[12.5px] font-medium text-ink-soft hover:bg-surface-sunken"
-            >
-              {entry.text.replaceAll("`", "")}
+            <a key={entry.id} href={`#${entry.id}`} className="rounded-full border border-line bg-surface px-3 py-1.5 text-[12.5px] font-medium text-ink-soft hover:bg-surface-sunken">
+              {entry.text}
             </a>
           ))}
         </nav>
 
-        <article className="knowledge-prose mt-6 min-w-0 rounded-[14px] border border-line bg-surface px-6 py-8 shadow-sm sm:px-8" data-testid="custom-events-uat-article">
-          <h2 id="open" className="scroll-mt-24 font-display text-[20px] font-semibold text-ink">
-            Open
-          </h2>
-          <ul className="mt-3 list-disc space-y-5 pl-5 text-[14.5px] text-ink-soft" data-testid="custom-events-open-items">
-            {openLines.map((line) => {
-              const signed = signoffs.find((row) => row.itemKey === line.key);
-              const choices = line.key === "snowflake-sync-limitation-confirmation" ? CONFIRMED : PASS_FAIL;
-              return (
-                <li key={line.key} className="leading-relaxed">
-                  <strong className="font-semibold text-ink">{line.title}.</strong> {line.detail}
+        <article className="mt-6 space-y-5" data-testid="custom-events-uat-article">
+          <section id="shared-setup" className="scroll-mt-24 rounded-[14px] border border-line bg-surface px-6 py-6 shadow-sm sm:px-8">
+            <h2 className="font-display text-[20px] font-semibold text-ink">Shared setup</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-[14.5px] leading-relaxed text-ink-soft">
+              {doc.sharedSetup.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </section>
+
+          {doc.scenarios.map((scenario) => {
+            const signed = signoffs.find((row) => row.itemKey === scenario.key);
+            const choices = scenario.signoff === "confirm" ? CONFIRMED : PASS_FAIL;
+            return (
+              <section key={scenario.key} id={scenario.key} className="scroll-mt-24 rounded-[14px] border border-line bg-surface px-6 py-6 shadow-sm sm:px-8" data-testid={`uat-scenario-${scenario.key}`}>
+                <h2 className="font-display text-[20px] font-semibold text-ink">{scenario.title}</h2>
+                <h3 className="mt-4 text-[13px] font-semibold uppercase tracking-[0.06em] text-penguin">Setup</h3>
+                <p className="mt-1 text-[14.5px] leading-relaxed text-ink-soft">{scenario.setup}</p>
+                <h3 className="mt-4 text-[13px] font-semibold uppercase tracking-[0.06em] text-penguin">Steps</h3>
+                <ol className="mt-1 list-decimal space-y-1.5 pl-5 text-[14.5px] leading-relaxed text-ink-soft">
+                  {scenario.steps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+                <h3 className="mt-4 text-[13px] font-semibold uppercase tracking-[0.06em] text-penguin">Expected</h3>
+                <p className="mt-1 text-[14.5px] leading-relaxed text-ink-soft">{scenario.expected}</p>
+                <div className="mt-4 border-t border-line pt-4">
                   {signed ? (
-                    <p className="mt-2 text-[13px] font-semibold text-ink" data-testid={`uat-signed-${line.key}`}>
+                    <p className="text-[13px] font-semibold text-ink" data-testid={`uat-signed-${scenario.key}`}>
                       {choiceLabel(signed.result)} — {signed.actorName} — {signed.signedAtLabel}
                       {signed.notes ? ` — ${signed.notes}` : ""}
                     </p>
                   ) : (
-                    <form action={signFusionUatLine} className="mt-2 flex max-w-[36rem] flex-wrap items-end gap-2">
-                      <input type="hidden" name="itemKey" value={line.key} />
-                      <label className="min-w-[12rem] flex-1 text-[12px] text-ink-muted">
-                        Notes
-                        <input
-                          name="notes"
-                          className="mt-1 w-full rounded-md border border-line bg-surface px-2 py-1.5 text-[13px] text-ink"
-                        />
-                      </label>
-                      {choices.map((choice) => (
-                        <button
-                          key={choice.id}
-                          type="submit"
-                          name="result"
-                          value={choice.id}
-                          data-testid={`uat-sign-${line.key}-${choice.id}`}
-                          className="rounded-md border border-line bg-surface px-3 py-1.5 text-[13px] font-semibold text-ink hover:bg-surface-subtle"
-                        >
-                          {choice.label}
-                        </button>
-                      ))}
-                    </form>
+                    <p className="text-[13px] text-ink-muted">Not signed off yet.</p>
                   )}
-                </li>
-              );
-            })}
-          </ul>
-          <KnowledgeMarkdown markdown={body} />
+                  <form action={signFusionUatLine} className="mt-2 flex max-w-[40rem] flex-wrap items-end gap-2">
+                    <input type="hidden" name="itemKey" value={scenario.key} />
+                    <label className="min-w-[14rem] flex-1 text-[12px] text-ink-muted">
+                      Notes
+                      <input name="notes" defaultValue={signed?.notes ?? ""} className="mt-1 w-full rounded-md border border-line bg-surface px-2 py-1.5 text-[13px] text-ink" />
+                    </label>
+                    {choices.map((choice) => (
+                      <button
+                        key={choice.id}
+                        type="submit"
+                        name="result"
+                        value={choice.id}
+                        data-testid={`uat-sign-${scenario.key}-${choice.id}`}
+                        className="rounded-md border border-line bg-surface px-3 py-1.5 text-[13px] font-semibold text-ink hover:bg-surface-subtle"
+                      >
+                        {choice.label}
+                      </button>
+                    ))}
+                  </form>
+                  {signed ? (
+                    <form action={clearFusionUatLine} className="mt-2">
+                      <input type="hidden" name="itemKey" value={scenario.key} />
+                      <button type="submit" data-testid={`uat-clear-${scenario.key}`} className="text-[12.5px] font-semibold text-ink-muted underline">
+                        Clear sign-off
+                      </button>
+                    </form>
+                  ) : null}
+                </div>
+              </section>
+            );
+          })}
+
+          {doc.closing ? (
+            <section id="clear-the-set" className="rounded-[14px] border border-line bg-surface px-6 py-6 shadow-sm sm:px-8">
+              <h2 className="font-display text-[20px] font-semibold text-ink">Clear the set</h2>
+              <p className="mt-2 text-[14.5px] leading-relaxed text-ink-soft">{doc.closing}</p>
+            </section>
+          ) : null}
         </article>
       </main>
     </div>
   );
-}
-
-function choiceLabel(result: string): string {
-  if (result === "pass") return "Pass";
-  if (result === "fail") return "Fail";
-  if (result === "confirmed") return "Confirmed";
-  if (result === "not-confirmed") return "Not confirmed";
-  return result;
 }

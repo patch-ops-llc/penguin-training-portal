@@ -444,11 +444,15 @@ export function Launchpad({
         <div className="mt-7 space-y-3" data-testid="launchpad-track-filters">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter training tracks by category">
             {(tenant.slug === "fusion"
-              ? TRACK_CATEGORIES.filter((cat) => cat.id === "all" || tracks.some((track) => (track.category ?? "core") === cat.id))
+              ? [
+                  { id: "all" as const, label: "All tracks" },
+                  ...(tracks.some((track) => (track.category ?? "core") === "core") ? [{ id: "core" as const, label: "HubSpot CRM" }] : []),
+                  ...(tracks.some((track) => track.category === "sync") ? [{ id: "sync" as const, label: "Snowflake sync" }] : []),
+                ]
               : TRACK_CATEGORIES
             ).map((cat) => {
               const active = trackCategory === cat.id;
-              const label = tenant.slug === "fusion" && cat.id === "core" ? "Custom events" : cat.label;
+              const label = cat.label;
               return (
                 <button
                   key={cat.id}
@@ -541,7 +545,7 @@ export function Launchpad({
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-8">
           <span>
             {tenant.slug === "fusion"
-              ? `Fusion Medical Staffing training sandbox · Sample candidates, facilities, jobs, applications, submissions, and placements. Production checks run on fusionmedstaff.com.`
+              ? `Fusion Medical Staffing training sandbox · HubSpot CRM records and the Snowflake sync dashboard. Production event checks stay on the Custom events UAT page.`
               : `Interactive ${tenant.name} training sandbox · All CRM data shown is synthetic training data; no changes affect production HubSpot, Epicor, or Oracle.`}
           </span>
           <span>Keyboard shortcuts inside modules: H coaching callouts · R reset module</span>

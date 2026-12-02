@@ -19,7 +19,7 @@ export function SupportHelpDrawer({ open, onClose }: { open: boolean; onClose: (
         <ul className="space-y-3 px-4 py-4 text-[13px] text-[#33475b]">
           {fusion ? (
             <li>
-              <strong>Custom events UAT</strong> — sign off the production scenarios from the launchpad checklist. Do not change the forms on fusionmedstaff.com.
+              <strong>Fusion sandbox</strong> — practice CRM records and the Snowflake sync dashboard here. Sign off production events on Custom events UAT. Do not change the forms on fusionmedstaff.com.
             </li>
           ) : (
             <li>

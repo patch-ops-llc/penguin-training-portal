@@ -208,7 +208,9 @@ export function TrainingBar({
                   {t.moduleComplete}
                 </span>
                 <span className="mt-0.5 block w-0 min-w-full truncate text-[12px] text-[#d5ccff]">
-                  Review AMICO takeaways &amp; Do&rsquo;s and Don&rsquo;ts, or continue to the next module.
+                  {pack.tenantSlug === "fusion"
+                    ? "Review the Fusion takeaways, or continue to the next module."
+                    : "Review AMICO takeaways & Do\u2019s and Don\u2019ts, or continue to the next module."}
                 </span>
               </>
             )}
