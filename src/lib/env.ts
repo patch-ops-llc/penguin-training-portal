@@ -13,6 +13,8 @@ function list(name: string): string[] {
     .filter(Boolean);
 }
 
+import { resolveEmailFrom } from "@/lib/email-from";
+
 function positiveNumber(name: string, fallback: number): number {
   const n = Number(process.env[name] ?? "");
   return Number.isFinite(n) && n > 0 ? n : fallback;
@@ -32,7 +34,7 @@ export const env = {
     return process.env.RESEND_API_KEY || null;
   },
   get emailFrom() {
-    return process.env.EMAIL_FROM || "Penguin Training Portal <no-reply@example.com>";
+    return resolveEmailFrom(process.env.EMAIL_FROM);
   },
   get googleClientId() {
     return process.env.GOOGLE_CLIENT_ID || null;

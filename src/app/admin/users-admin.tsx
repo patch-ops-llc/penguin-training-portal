@@ -148,6 +148,10 @@ export function UsersAdmin({
       {/* Invite / Bulk Invite Card */}
       <section className="rounded-xl border border-[#e4e2ee] bg-white p-5">
         <h2 className="text-[16px] font-semibold">Invite learners to {tenant.name}</h2>
+        <p className="mt-1 text-[12.5px] text-[#5f5b73]" data-testid="invite-email-sender-hint">
+          When email delivery is enabled, invitations and password resets are sent from{" "}
+          <span className="font-medium text-[#16122b]">training-portal@mailrouter.io</span>.
+        </p>
         <form action={handleInvite} className="mt-4 space-y-4" data-testid="invite-form">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <label className="block space-y-1 text-[13px] md:col-span-2">
