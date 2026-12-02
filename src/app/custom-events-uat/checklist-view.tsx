@@ -19,16 +19,9 @@ const PASS_FAIL = [
   { id: "fail", label: "Fail" },
 ] as const;
 
-const CONFIRMED = [
-  { id: "confirmed", label: "Confirmed" },
-  { id: "not-confirmed", label: "Not confirmed" },
-] as const;
-
 function choiceLabel(result: string): string {
   if (result === "pass") return "Pass";
   if (result === "fail") return "Fail";
-  if (result === "confirmed") return "Confirmed";
-  if (result === "not-confirmed") return "Not confirmed";
   return result;
 }
 
@@ -100,7 +93,7 @@ export function ChecklistView({
 
           {doc.scenarios.map((scenario) => {
             const signed = signoffs.find((row) => row.itemKey === scenario.key);
-            const choices = scenario.signoff === "confirm" ? CONFIRMED : PASS_FAIL;
+            const choices = PASS_FAIL;
             return (
               <section key={scenario.key} id={scenario.key} className="scroll-mt-24 rounded-[14px] border border-line bg-surface px-6 py-6 shadow-sm sm:px-8" data-testid={`uat-scenario-${scenario.key}`}>
                 <h2 className="font-display text-[20px] font-semibold text-ink">{scenario.title}</h2>

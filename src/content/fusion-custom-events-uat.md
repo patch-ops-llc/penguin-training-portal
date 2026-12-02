@@ -13,21 +13,6 @@ Run each scenario on the live site, then record Pass or Fail here. Sandbox data 
 - Where to look: find that contact in production HubSpot and open the activity timeline. For a submit, also open the associated Job Application record when one is present.
 - If open testing already covered a scenario, you may sign it off from that run. Record the contact and the time.
 
-## Snowflake sync limitation confirmation
-
-**Setup**
-
-No site work. The project owner can confirm this while event tests run.
-
-**Steps**
-
-1. Review the expected cadence below.
-2. Confirm it with the Snowflake owner, or mark Not confirmed and add notes.
-
-**Expected**
-
-Snowflake syncs into HubSpot hourly, not every 15–30 minutes. HubSpot can poll faster. Fusion controls the Snowflake refresh schedule, so a faster cadence is a Snowflake-side change.
-
 ## Application start — open application form
 
 **Setup**
@@ -144,4 +129,4 @@ One consistent story for the open-form run. The events agree on contact, page, a
 
 ## Clear the set
 
-Custom events are cleared only when every scenario above is Confirmed or Pass. A Fail stays open. Sandbox data checks remain separate.
+Custom events are cleared only when every scenario above is Pass. A Fail stays open. Sandbox data checks remain separate.

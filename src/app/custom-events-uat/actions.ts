@@ -7,7 +7,7 @@ import { requireUser, resolveActiveTenant } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { parseFusionUat } from "@/lib/fusion-uat";
 
-const RESULTS = ["pass", "fail", "confirmed", "not-confirmed"] as const;
+const RESULTS = ["pass", "fail"] as const;
 
 function scenarios() {
   const markdown = readFileSync(path.join(process.cwd(), "src/content/fusion-custom-events-uat.md"), "utf8");
@@ -25,8 +25,6 @@ export async function signFusionUatLine(formData: FormData): Promise<void> {
   const scenario = scenarios().find((item) => item.key === itemKey);
   if (!scenario) return;
   if (!RESULTS.includes(result as (typeof RESULTS)[number])) return;
-  const allowed = scenario.signoff === "confirm" ? result === "confirmed" || result === "not-confirmed" : result === "pass" || result === "fail";
-  if (!allowed) return;
 
   await db.uatChecklistSignoff.upsert({
     where: { tenantSlug_itemKey: { tenantSlug: tenant.slug, itemKey } },
