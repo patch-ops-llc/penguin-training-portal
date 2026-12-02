@@ -223,13 +223,24 @@ const SCENARIOS: Scenario[] = [
   },
 ];
 
-function acknowledge(moduleId: string, id: string, title: string, hint: string): TrainingStep {
+const RECORD_PATH: Record<string, string> = {
+  "snowflake-sync-limitation": "/candidates/cand-riley",
+  "application-start-open-form": "/applications/app-open-start",
+  "application-start-job-modal": "/applications/app-job-start",
+  "application-submitted-open-form": "/submissions/sub-dec2-open",
+  "application-submitted-job-modal": "/submissions/sub-dec2-job",
+  "key-conversion-click-open-form": "/applications/app-open-click",
+  "key-conversion-click-job-modal": "/applications/app-job-click",
+  "reconcile-application-events": "/candidates/cand-riley",
+};
+
+function acknowledge(moduleId: string, id: string, title: string, hint: string, recordPath: string): TrainingStep {
   const key = `fusion.${moduleId}.${id}`;
   return {
     id,
     title,
     hint,
-    path: () => "/profile",
+    path: () => recordPath,
     tourTarget: "training-step",
     done: (c) => has(c, key),
     script: () => [flag(key)],
@@ -237,11 +248,12 @@ function acknowledge(moduleId: string, id: string, title: string, hint: string):
 }
 
 function scriptForScenario(scenario: Scenario): TrainingScript {
+  const recordPath = RECORD_PATH[scenario.id] ?? "/candidates";
   const steps: TrainingStep[] = [
-    acknowledge(scenario.id, "setup", "Setup", [...SHARED_SETUP, ...scenario.setup].join("\n")),
-    ...scenario.steps.map((text, index) => acknowledge(scenario.id, `step-${index + 1}`, text, text)),
-    acknowledge(scenario.id, "expected", "Expected result", scenario.expected),
-    acknowledge(scenario.id, "signoff", "Sign-off", scenario.signOff),
+    acknowledge(scenario.id, "setup", "Setup", [...SHARED_SETUP, ...scenario.setup].join("\n"), recordPath),
+    ...scenario.steps.map((text, index) => acknowledge(scenario.id, `step-${index + 1}`, text, text, recordPath)),
+    acknowledge(scenario.id, "expected", "Expected result", scenario.expected, recordPath),
+    acknowledge(scenario.id, "signoff", "Sign-off", scenario.signOff, recordPath),
   ];
   return { moduleId: scenario.id, steps };
 }

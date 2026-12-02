@@ -35,7 +35,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           <span className="rounded bg-penguin-soft px-2 py-0.5 text-[12px] font-semibold text-penguin">
             {user.role === "PENGUIN_ADMIN" ? "Penguin Super-Admin" : `${activeTenant?.name ?? "Client"} Admin`}
           </span>
-          <AdminNav isPenguinAdmin={user.role === "PENGUIN_ADMIN"} />
+          <AdminNav isPenguinAdmin={user.role === "PENGUIN_ADMIN"} tenantSlug={activeTenant?.slug} />
           <div className="ml-auto flex flex-wrap items-center gap-3 text-[13px] text-[#5f5b73]">
             {user.role === "PENGUIN_ADMIN" && allTenants.length > 0 ? (
               <form action={switchActiveTenantAction} className="flex items-center gap-1.5">
