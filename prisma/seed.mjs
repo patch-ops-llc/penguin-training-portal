@@ -1,5 +1,5 @@
 // Runs on every start, after migrations. Idempotent.
-// 1. Ensures the initial AMICO tenant exists with all 8 divisions and default tracks.
+// 1. Ensures the AMICO tenant and the Fusion Medical Staffing tenant exist with their default tracks.
 // 2. Ensures every ADMIN_EMAILS address has an active PENGUIN_ADMIN account.
 // 3. Purges access logs, attempts, and audits older than LOG_RETENTION_DAYS, plus expired sessions/links.
 import { createHmac, randomBytes } from "node:crypto";
@@ -34,6 +34,17 @@ export const AMICO_DIVISIONS = [
 
 export const AMICO_DEFAULT_TRACKS = ["amico-hubspot-101", "amico-security-fence", "amico-email"];
 
+export const FUSION_DIVISIONS = ["Production UAT"];
+export const FUSION_DEFAULT_TRACKS = ["fusion-custom-events-uat"];
+
+const FUSION_BRAND = {
+  subtitle: "Custom Events Production UAT",
+  accentColor: "#0b6e6e",
+  cobrandLabel: "Fusion Medical Staffing × HubSpot | Trained by Penguin Strategies",
+  hubId: "2305717",
+  allowedDomains: ["fusionmedstaff.com"],
+};
+
 async function seedTenants() {
   const amico = await prisma.tenant.upsert({
     where: { slug: "amico" },
@@ -64,6 +75,25 @@ async function seedTenants() {
     },
   });
   console.log(`[seed] Tenant ready: ${amico.name} (${amico.slug})`);
+
+  const fusion = await prisma.tenant.upsert({
+    where: { slug: "fusion" },
+    create: {
+      slug: "fusion",
+      name: "Fusion Medical Staffing",
+      status: "ACTIVE",
+      divisionOptions: FUSION_DIVISIONS,
+      defaultTrackIds: FUSION_DEFAULT_TRACKS,
+      brandMeta: FUSION_BRAND,
+    },
+    update: {
+      name: "Fusion Medical Staffing",
+      divisionOptions: FUSION_DIVISIONS,
+      defaultTrackIds: FUSION_DEFAULT_TRACKS,
+      brandMeta: FUSION_BRAND,
+    },
+  });
+  console.log(`[seed] Tenant ready: ${fusion.name} (${fusion.slug})`);
 }
 
 async function seedAdmins() {

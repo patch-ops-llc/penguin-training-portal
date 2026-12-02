@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { AMICO_PACKS } from "./amico";
 import { buildGenericPack } from "./amico/shared";
 import { getTenantTracks } from "./catalog";
+import { FUSION_PACKS } from "./fusion";
 import type { Pack } from "./types";
 
 const cache = new Map<string, { json: string; version: string }>();
@@ -22,12 +23,18 @@ function serializePack(cacheKey: string, pack: Pack): { json: string; version: s
  * Resolves and SHA-256 content-hashes a tenant track pack.
  * Returns null if the tenant does not exist (or is disabled) or if trackId is unknown for that tenant.
  */
+function builtInPack(tenantSlug: string, trackId: string): Pack | null {
+  if (tenantSlug === "amico" && trackId in AMICO_PACKS) return AMICO_PACKS[trackId as keyof typeof AMICO_PACKS];
+  if (tenantSlug === "fusion" && trackId in FUSION_PACKS) return FUSION_PACKS[trackId as keyof typeof FUSION_PACKS];
+  return null;
+}
+
 export async function packJson(tenantSlug: string, trackId: string): Promise<{ json: string; version: string } | null> {
-  if (tenantSlug === "amico" && trackId in AMICO_PACKS) {
-    const tenant = await db.tenant.findUnique({ where: { slug: "amico" }, select: { status: true } });
+  const builtIn = builtInPack(tenantSlug, trackId);
+  if (builtIn) {
+    const tenant = await db.tenant.findUnique({ where: { slug: tenantSlug }, select: { status: true } });
     if (tenant && tenant.status !== "ACTIVE") return null;
-    const pack = AMICO_PACKS[trackId as keyof typeof AMICO_PACKS];
-    return serializePack(`amico/${trackId}`, pack);
+    return serializePack(`${tenantSlug}/${trackId}`, builtIn);
   }
 
   const tenant = await db.tenant.findUnique({ where: { slug: tenantSlug } });
@@ -45,8 +52,9 @@ export async function tenantPackVersions(tenantSlug: string, tenantName: string,
   const tracks = getTenantTracks(tenantSlug, tenantName, defaultTrackIds);
   const versions: Record<string, string> = {};
   for (const track of tracks) {
-    if (tenantSlug === "amico" && track.id in AMICO_PACKS) {
-      versions[track.id] = serializePack(`amico/${track.id}`, AMICO_PACKS[track.id as keyof typeof AMICO_PACKS]).version;
+    const builtIn = builtInPack(tenantSlug, track.id);
+    if (builtIn) {
+      versions[track.id] = serializePack(`${tenantSlug}/${track.id}`, builtIn).version;
     } else {
       versions[track.id] = serializePack(`${tenantSlug}/${track.id}:${tenantName}`, buildGenericPack(tenantSlug, tenantName, track.id)).version;
     }
