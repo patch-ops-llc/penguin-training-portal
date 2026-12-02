@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CustomEventsNavLink } from "@/components/custom-events-nav-link";
 import { GoLiveNavLink } from "@/components/go-live-nav-link";
 import { buildToc, KnowledgeMarkdown } from "@/components/knowledge-markdown";
 import { TenantLockup } from "@/components/brand";
@@ -29,7 +30,11 @@ export function KnowledgeReader({
             <Link href="/knowledge" className="rounded-md border border-line px-2.5 py-1 hover:bg-surface-subtle">
               ← Back to library
             </Link>
-            <GoLiveNavLink className="rounded-md border border-line px-2.5 py-1 hover:bg-surface-subtle" />
+            {tenant.slug === "fusion" ? (
+              <CustomEventsNavLink className="rounded-md border border-line px-2.5 py-1 hover:bg-surface-subtle" />
+            ) : (
+              <GoLiveNavLink className="rounded-md border border-line px-2.5 py-1 hover:bg-surface-subtle" />
+            )}
             <button
               type="button"
               onClick={printPage}

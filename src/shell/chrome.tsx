@@ -4,6 +4,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { HubSpotSprocket } from "@/components/brand";
 import { GO_LIVE_HREF, GO_LIVE_LABEL } from "@/components/go-live-nav-link";
 import { useShell } from "@/store/store";
+import {
+  FUSION_APPLICATIONS,
+  FUSION_CANDIDATES,
+  FUSION_FACILITIES,
+  FUSION_JOBS,
+  FUSION_PLACEMENTS,
+  FUSION_SUBMISSIONS,
+} from "@/tenants/fusion/records";
 import type { Notification } from "@/tenants/types";
 import { relative } from "./format";
 import { Icon, type IconName } from "./icons";
@@ -14,6 +22,15 @@ import { A, Avatar, cx, Menu, MenuItem, Tag, useClickOutside } from "./ui";
 
 type NavItem = { to: string; label: string; icon: IconName; testId: string };
 type NavGroup = { id: string; group: string; icon: IconName; items: NavItem[] };
+
+const FUSION_NAV: NavItem[] = [
+  { to: "/candidates", label: "Candidates", icon: "contacts", testId: "nav-candidates" },
+  { to: "/facilities", label: "Facilities", icon: "company", testId: "nav-facilities" },
+  { to: "/jobs", label: "Jobs", icon: "briefcase", testId: "nav-jobs" },
+  { to: "/applications", label: "Applications", icon: "file", testId: "nav-applications" },
+  { to: "/submissions", label: "Submissions", icon: "email", testId: "nav-submissions" },
+  { to: "/placements", label: "Placements", icon: "task", testId: "nav-placements" },
+];
 
 const BOOKMARKS: { to: string; label: string; icon: IconName }[] = [
   { to: "/sales-workspace", label: "Sales Workspace", icon: "briefcase" },
@@ -119,10 +136,11 @@ const HUBSPOT_NAV: NavGroup[] = [
 ];
 
 function Sidebar() {
-  const { route } = useShell();
+  const { route, pack } = useShell();
+  const fusion = pack.tenantSlug === "fusion";
   const [pinned, setPinned] = useState(true);
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
-  const section = `/${route.segments[0] ?? "deals"}`;
+  const section = `/${route.segments[0] ?? (fusion ? "candidates" : "deals")}`;
   const labelVis = pinned ? "" : "opacity-0 group-hover/nav:opacity-100";
 
   const toggleGroup = (id: string) =>
@@ -147,6 +165,32 @@ function Sidebar() {
         )}
       >
         <div className="hs-scroll flex-1 overflow-y-auto overflow-x-hidden pb-2 pt-2">
+          {fusion ? (
+            <div className="mb-2">
+              <p className={cx("flex h-5 items-center whitespace-nowrap px-3.5 text-[10.5px] font-bold uppercase tracking-[0.07em] text-[#99acc2]", labelVis)}>
+                Recruiting
+              </p>
+              {FUSION_NAV.map((item) => {
+                const active = section === item.to;
+                return (
+                  <A
+                    key={item.to}
+                    to={item.to}
+                    data-testid={item.testId}
+                    className={cx(
+                      "mx-1.5 mt-0.5 flex h-8 items-center gap-2.5 whitespace-nowrap rounded-[4px] px-2.5 text-[13px]",
+                      active ? "bg-[#444444] font-semibold text-white" : "text-[#dfe3eb] hover:bg-[#444444] hover:text-white",
+                    )}
+                  >
+                    <Icon name={item.icon} size={16} className="shrink-0 text-[#99acc2]" />
+                    <span className={labelVis}>{item.label}</span>
+                  </A>
+                );
+              })}
+            </div>
+          ) : null}
+          {fusion ? null : (
+          <>
           {/* Bookmarks Group */}
           <div className="mb-2 border-b border-white/10 pb-2">
             <p
@@ -213,6 +257,8 @@ function Sidebar() {
               </div>
             );
           })}
+          </>
+          )}
         </div>
 
         {/* Bottom Rail Settings Gear & Collapse Toggle */}
@@ -242,7 +288,7 @@ function Sidebar() {
 type Hit = { key: string; group: string; title: string; sub: string; to: string };
 
 function Search() {
-  const { world, dispatch, navigate } = useShell();
+  const { world, dispatch, navigate, pack } = useShell();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -274,6 +320,32 @@ function Search() {
     const q = query.trim().toLowerCase();
     if (q.length < 2) return [];
     const match = (...values: (string | undefined)[]) => values.some((v) => v?.toLowerCase().includes(q));
+    if (pack.tenantSlug === "fusion") {
+      const out: Hit[] = [];
+      for (const row of FUSION_CANDIDATES) {
+        if (match(row.name, row.email)) out.push({ key: row.id, group: "Candidates", title: row.name, sub: row.email, to: `/candidates/${row.id}` });
+      }
+      for (const row of FUSION_FACILITIES) {
+        if (match(row.name, row.city)) out.push({ key: row.id, group: "Facilities", title: row.name, sub: `${row.city}, ${row.state}`, to: `/facilities/${row.id}` });
+      }
+      for (const row of FUSION_JOBS) {
+        if (match(row.title, row.specialty)) out.push({ key: row.id, group: "Jobs", title: row.title, sub: row.specialty, to: `/jobs/${row.id}` });
+      }
+      for (const row of FUSION_APPLICATIONS) {
+        if (match(row.surface, row.status, row.pageUrl, row.utmCampaign)) {
+          out.push({ key: row.id, group: "Applications", title: `${row.surface} · ${row.status}`, sub: row.pageUrl, to: `/applications/${row.id}` });
+        }
+      }
+      for (const row of FUSION_SUBMISSIONS) {
+        if (match(row.utmCampaign, row.sessionSource, row.pageUrl)) {
+          out.push({ key: row.id, group: "Submissions", title: row.utmCampaign, sub: row.sessionSource, to: `/submissions/${row.id}` });
+        }
+      }
+      for (const row of FUSION_PLACEMENTS) {
+        if (match(row.status, row.startLabel)) out.push({ key: row.id, group: "Placements", title: row.status, sub: row.startLabel, to: `/placements/${row.id}` });
+      }
+      return out.slice(0, 14);
+    }
     const out: Hit[] = [];
     for (const c of world.companies) {
       if (match(c.name, c.domain, c.erp?.accountNumber)) {
@@ -313,7 +385,7 @@ function Search() {
       }
     }
     return out.slice(0, 14);
-  }, [query, world]);
+  }, [pack.tenantSlug, query, world]);
 
   return (
     <div ref={wrapRef} className="relative w-[430px]">
@@ -385,7 +457,8 @@ function Search() {
 
 /** HubSpot `+` Global Quick-Create button right next to Search HubSpot */
 function GlobalQuickCreate() {
-  const { navigate, dispatch } = useShell();
+  const { navigate, dispatch, pack } = useShell();
+  if (pack.tenantSlug === "fusion") return null;
   return (
     <Menu
       width={230}
@@ -485,11 +558,12 @@ function BreezeCopilotButton({ onOpen }: { onOpen: () => void }) {
 }
 
 function HelpButton({ onOpen }: { onOpen: () => void }) {
+  const { pack } = useShell();
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label="HubSpot Help & AMICO Enablement"
+      aria-label={pack.tenantSlug === "fusion" ? "HubSpot Help & Fusion enablement" : "HubSpot Help & AMICO Enablement"}
       data-testid="help-menu"
       data-tour="help-menu"
       className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#cbd6e2] hover:bg-[#444444] hover:text-white"
@@ -599,7 +673,8 @@ function SettingsGear({ onOpen }: { onOpen: () => void }) {
 }
 
 function AccountMenu() {
-  const { persona, navigate } = useShell();
+  const { persona, navigate, pack } = useShell();
+  const fusion = pack.tenantSlug === "fusion";
   return (
     <Menu
       align="right"
@@ -613,7 +688,7 @@ function AccountMenu() {
         >
           <Avatar name={persona.name} color={persona.color} size={24} />
           <span className="max-w-[185px] truncate font-medium" data-testid="portal-account-name">
-            AMICO
+            {fusion ? "Fusion Medical Staffing" : "AMICO"}
           </span>
           <Icon name="chevronDown" size={13} className="text-[#99acc2]" />
         </button>
@@ -632,10 +707,10 @@ function AccountMenu() {
             </div>
           </div>
           <div className="border-t border-[#eaf0f6] px-3.5 py-2.5">
-            <p className="text-[13px] font-semibold text-[#33475b]">Account · AMICO</p>
-            <p className="text-[11.5px] text-[#516f90]">Hub ID: 44592643</p>
+            <p className="text-[13px] font-semibold text-[#33475b]">Account · {fusion ? "Fusion Medical Staffing" : "AMICO"}</p>
+            <p className="text-[11.5px] text-[#516f90]">Hub ID: {fusion ? "2305717" : "44592643"}</p>
             <p className="mt-1.5">
-              <Tag tone="amber">Sandbox · Synthetic Training Data</Tag>
+              <Tag tone="amber">{fusion ? "Sample staffing data" : "Sandbox · Synthetic Training Data"}</Tag>
             </p>
           </div>
           <div className="border-t border-[#eaf0f6] py-1">
@@ -653,9 +728,15 @@ function AccountMenu() {
             </MenuItem>
           </div>
           <div className="border-t border-[#eaf0f6] py-1">
-            <a href={GO_LIVE_HREF} className="block px-3.5 py-2 text-[13px] text-[#006162] hover:bg-[#e6f7f7]" data-testid="nav-golive-readiness-link">
-              {GO_LIVE_LABEL}
-            </a>
+            {fusion ? (
+              <a href="/custom-events-uat" className="block px-3.5 py-2 text-[13px] text-[#006162] hover:bg-[#e6f7f7]" data-testid="nav-custom-events-uat-link">
+                Custom events UAT
+              </a>
+            ) : (
+              <a href={GO_LIVE_HREF} className="block px-3.5 py-2 text-[13px] text-[#006162] hover:bg-[#e6f7f7]" data-testid="nav-golive-readiness-link">
+                {GO_LIVE_LABEL}
+              </a>
+            )}
             <a href="/launchpad" className="block px-3.5 py-2 text-[13px] text-[#006162] hover:bg-[#e6f7f7]" data-testid="exit-launchpad">
               ← Exit to Penguin Training Launchpad
             </a>
@@ -667,7 +748,8 @@ function AccountMenu() {
 }
 
 export function Chrome({ children }: { children: React.ReactNode }) {
-  const { dispatch } = useShell();
+  const { dispatch, pack } = useShell();
+  const fusion = pack.tenantSlug === "fusion";
   const [breezeOpen, setBreezeOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -692,7 +774,7 @@ export function Chrome({ children }: { children: React.ReactNode }) {
         className="relative z-[35] flex h-[44px] shrink-0 items-center gap-2.5 border-b border-[#8a8a8a] bg-[#333333] px-3 text-white"
       >
         <A
-          to="/deals"
+          to={fusion ? "/candidates" : "/deals"}
           className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] hover:bg-[#444444]"
           aria-label="HubSpot home"
           data-testid="hubspot-sprocket-home"

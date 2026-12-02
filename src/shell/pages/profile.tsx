@@ -15,7 +15,8 @@ const TIMEZONES = [
 ];
 
 export function ProfilePage() {
-  const { world, persona, dispatch } = useShell();
+  const { world, persona, dispatch, pack } = useShell();
+  const fusion = pack.tenantSlug === "fusion";
   const [timezone, setTimezone] = useState(world.profile.timezone);
   const [workingHoursStart, setWorkingHoursStart] = useState(world.profile.workingHoursStart);
   const [workingHoursEnd, setWorkingHoursEnd] = useState(world.profile.workingHoursEnd);
@@ -156,7 +157,9 @@ export function ProfilePage() {
             <div>
               <span className="font-semibold">Task reminders &amp; assignments (Email &amp; Bell)</span>
               <p className="text-[12px] text-ink-muted">
-                Required at AMICO so automated workflow tasks (Engineering Review, Quote Follow-Up, Stuck Deal) never go missed.
+                {fusion
+                  ? "Optional in this sample shell. Production event checks happen on fusionmedstaff.com."
+                  : "Required at AMICO so automated workflow tasks (Engineering Review, Quote Follow-Up, Stuck Deal) never go missed."}
               </p>
             </div>
           </label>
@@ -170,9 +173,11 @@ export function ProfilePage() {
               className="mt-1"
             />
             <div>
-              <span className="font-semibold">@Mentions on notes, deals &amp; projects</span>
+              <span className="font-semibold">{fusion ? "@Mentions on candidate and application notes" : "@Mentions on notes, deals & projects"}</span>
               <p className="text-[12px] text-ink-muted">
-                Alerts you immediately when another division rep, estimator, or PM tags you on a shared account.
+                {fusion
+                  ? "Alerts you when a teammate tags you on a candidate, application, or placement."
+                  : "Alerts you immediately when another division rep, estimator, or PM tags you on a shared account."}
               </p>
             </div>
           </label>
@@ -185,8 +190,16 @@ export function ProfilePage() {
               className="mt-1"
             />
             <div>
-              <span className="font-semibold">Every automated ERP sync property change (keep unchecked to avoid alert fatigue)</span>
-              <p className="text-[12px] text-ink-muted">AMICO best practice: turn off noisy background field-sync alerts.</p>
+              <span className="font-semibold">
+                {fusion
+                  ? "Every Snowflake sync property change (keep unchecked to avoid alert fatigue)"
+                  : "Every automated ERP sync property change (keep unchecked to avoid alert fatigue)"}
+              </span>
+              <p className="text-[12px] text-ink-muted">
+                {fusion
+                  ? "Snowflake sync into HubSpot is hourly. Leave noisy field-sync alerts off."
+                  : "AMICO best practice: turn off noisy background field-sync alerts."}
+              </p>
             </div>
           </label>
         </div>

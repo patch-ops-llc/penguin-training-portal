@@ -96,7 +96,8 @@ model User {
   trainingProgress  TrainingProgress[]
   trainingAttempts  TrainingAttempt[]
   events            AccessEvent[]
-  goLiveApprovals   GoLiveApproval[]
+  goLiveApprovals      GoLiveApproval[]
+  uatChecklistSignoffs UatChecklistSignoff[]
 
   @@index([tenantId])
   @@index([tenantId, role])
@@ -264,6 +265,22 @@ model KnowledgeDocument {
   @@unique([tenantId, slug])
   @@index([tenantId, category])
   @@index([tenantId, sortOrder])
+}
+
+/// One sign-off per Fusion custom-event checklist line. The first result sticks.
+model UatChecklistSignoff {
+  id          String   @id @default(cuid())
+  tenantSlug  String
+  itemKey     String
+  result      String
+  notes       String   @default("")
+  signedAt    DateTime @default(now())
+  actorUserId String?
+  actor       User?    @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorName   String
+
+  @@unique([tenantSlug, itemKey])
+  @@index([actorUserId])
 }
 
 /// One UAT sign-off per open go-live line and person. The first approval sticks.
