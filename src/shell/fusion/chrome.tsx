@@ -180,6 +180,7 @@ function FusionTopBar({ onBreeze, onHelp, onPrefs }: { onBreeze: () => void; onH
             <div className="absolute right-0 mt-2 w-64 overflow-hidden rounded-md border border-[#dfe3eb] bg-white text-[#33475b] shadow-lg">
               <p className="px-3 py-2 text-[12px] text-[#516f90]">Portal 2305717 · sample data</p>
               <a href="/custom-events-uat" data-testid="nav-custom-events-uat-link" className="block px-3 py-2 text-[13px] text-[#006865] hover:bg-[#f5f8fa]">Custom events UAT</a>
+              <a href="/runbook" data-testid="nav-runbook-link" className="block px-3 py-2 text-[13px] text-[#006865] hover:bg-[#f5f8fa]">Solution runbook</a>
               <a href="/launchpad" data-testid="exit-launchpad" className="block px-3 py-2 text-[13px] text-[#006865] hover:bg-[#f5f8fa]">← Exit to Penguin Training Launchpad</a>
             </div>
           ) : null}

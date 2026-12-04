@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { CustomEventsNavLink } from "@/components/custom-events-nav-link";
+import { RunbookNavLink } from "@/components/runbook-nav-link";
 import { TenantLockup } from "@/components/brand";
 import type { FusionUatDoc } from "@/lib/fusion-uat";
 import { clearFusionUatLine, signFusionUatLine } from "./actions";
@@ -52,6 +53,7 @@ export function ChecklistView({
               Launchpad
             </Link>
             <CustomEventsNavLink current className="rounded-md bg-penguin-soft px-2.5 py-1 font-penguin font-semibold text-penguin" />
+            <RunbookNavLink className="rounded-md border border-line px-2.5 py-1 font-medium text-ink-soft hover:bg-surface-subtle" />
             {isAdmin ? (
               <Link href="/admin" className="rounded-md border border-line px-2.5 py-1 text-ink-soft hover:bg-surface-subtle">
                 Admin
