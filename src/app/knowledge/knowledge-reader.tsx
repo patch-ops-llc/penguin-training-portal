@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { CustomEventsNavLink } from "@/components/custom-events-nav-link";
+import { RunbookNavLink } from "@/components/runbook-nav-link";
 import { GoLiveNavLink } from "@/components/go-live-nav-link";
 import { buildToc, KnowledgeMarkdown } from "@/components/knowledge-markdown";
 import { TenantLockup } from "@/components/brand";
@@ -31,7 +32,10 @@ export function KnowledgeReader({
               ← Back to library
             </Link>
             {tenant.slug === "fusion" ? (
-              <CustomEventsNavLink className="rounded-md border border-line px-2.5 py-1 hover:bg-surface-subtle" />
+              <>
+                <CustomEventsNavLink className="rounded-md border border-line px-2.5 py-1 hover:bg-surface-subtle" />
+                <RunbookNavLink className="rounded-md border border-line px-2.5 py-1 hover:bg-surface-subtle" />
+              </>
             ) : (
               <GoLiveNavLink className="rounded-md border border-line px-2.5 py-1 hover:bg-surface-subtle" />
             )}

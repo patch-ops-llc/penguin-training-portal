@@ -12,6 +12,7 @@ export function AdminNav({ isPenguinAdmin, tenantSlug }: { isPenguinAdmin: boole
     fusion
       ? { href: "/custom-events-uat", label: "Custom events UAT", exact: false, testId: "nav-custom-events-uat-link" }
       : { href: "/go-live-readiness", label: "Go-live readiness", exact: false, testId: "nav-golive-readiness-link" },
+    ...(fusion ? [{ href: "/runbook", label: "Solution runbook", exact: false, testId: "nav-runbook-link" }] : []),
     { href: "/admin/progress", label: "Completion matrix", exact: false },
     { href: "/admin/attempts", label: "Module attempts", exact: false },
     { href: "/admin/activity", label: "Access log", exact: false },
