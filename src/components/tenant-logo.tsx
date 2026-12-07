@@ -92,7 +92,10 @@ export function TenantLogo({
   testId?: string;
 }) {
   const normalizedSlug = (tenantSlug ?? "").trim().toLowerCase();
-  const displayName = (tenantName ?? "").trim() || (normalizedSlug === AMICO_BRAND.slug ? AMICO_BRAND.name : "Organization");
+  const isFusion = normalizedSlug === "fusion";
+  const displayName = isFusion
+    ? "Fusion Medical Staffing"
+    : (tenantName ?? "").trim() || (normalizedSlug === AMICO_BRAND.slug ? AMICO_BRAND.name : "Organization");
   const isAmico = normalizedSlug === AMICO_BRAND.slug;
 
   if (isAmico) {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { TenantLockup } from "@/components/brand";
 import { CustomEventsNavLink } from "@/components/custom-events-nav-link";
+import { RunbookNavLink } from "@/components/runbook-nav-link";
 import { GoLiveNavLink } from "@/components/go-live-nav-link";
 import { AMICO_BRAND, TenantLogo } from "@/components/tenant-logo";
 import { emitEvent } from "@/lib/beacon";
@@ -356,7 +357,10 @@ export function Launchpad({
               </Link>
             )}
             {tenant.slug === "fusion" ? (
-              <CustomEventsNavLink className="rounded-md border border-line px-2.5 py-1 font-penguin text-[12.5px] font-semibold text-ink-soft hover:bg-surface-subtle hover:text-ink" />
+              <>
+                <CustomEventsNavLink className="rounded-md border border-line px-2.5 py-1 font-penguin text-[12.5px] font-semibold text-ink-soft hover:bg-surface-subtle hover:text-ink" />
+                <RunbookNavLink className="rounded-md border border-line px-2.5 py-1 font-penguin text-[12.5px] font-semibold text-ink-soft hover:bg-surface-subtle hover:text-ink" />
+              </>
             ) : (
               <GoLiveNavLink className="rounded-md border border-line px-2.5 py-1 font-penguin text-[12.5px] font-semibold text-ink-soft hover:bg-surface-subtle hover:text-ink" />
             )}
@@ -415,7 +419,10 @@ export function Launchpad({
               {tenant.name} process callouts, or use <strong className="font-semibold text-ink">Show me</strong> whenever you want guided help.
             </p>
             {tenant.slug === "fusion" ? (
-              <CustomEventsNavLink className="mt-4 inline-flex items-center gap-2 rounded-md bg-penguin px-4 py-2 font-penguin text-[13px] font-semibold text-white hover:bg-penguin-strong" />
+              <div className="mt-4 flex flex-wrap gap-2">
+                <CustomEventsNavLink className="inline-flex items-center gap-2 rounded-md bg-penguin px-4 py-2 font-penguin text-[13px] font-semibold text-white hover:bg-penguin-strong" />
+                <RunbookNavLink className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-4 py-2 font-penguin text-[13px] font-semibold text-ink hover:bg-surface-subtle" />
+              </div>
             ) : (
               <Link
                 href="/knowledge"
