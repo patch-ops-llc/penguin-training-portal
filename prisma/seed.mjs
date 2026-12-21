@@ -14,6 +14,7 @@ import {
   AMICO_KNOWLEDGE_RECORDING_SEEDS,
   AMICO_KNOWLEDGE_SEEDS,
 } from "./knowledge-seed-data.mjs";
+import { seedAmicoContext } from "./context-seed-data.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DOCS_DIR = path.join(__dirname, "..", "public", "docs", "amico");
@@ -75,6 +76,7 @@ async function seedTenants() {
     },
   });
   console.log(`[seed] Tenant ready: ${amico.name} (${amico.slug})`);
+  await seedAmicoContext(prisma, amico.id);
 
   const fusion = await prisma.tenant.upsert({
     where: { slug: "fusion" },

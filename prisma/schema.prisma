@@ -48,6 +48,37 @@ enum GoLiveApprover {
   ADOLFO
 }
 
+enum ContextCategory {
+  WORKSPACE_OVERVIEW
+  PIPELINE_STAGE_RULE
+  CUSTOM_OBJECT_SCHEMA
+  PROPERTY_DEFINITION
+  QUOTING_PLAYBOOK
+  GUARDRAIL_RULE
+  ASSOCIATION_RULE
+  WORKFLOW_AUTOMATION
+  GLOSSARY_TERM
+}
+
+enum ContextSource {
+  SEEDED
+  MANUAL
+  HUBSPOT_SYNC
+  SOP_DRAFT
+}
+
+enum SopDraftStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum McpAuthMethod {
+  OAUTH
+  API_KEY
+  SESSION
+}
+
 model Tenant {
   id              String       @id @default(cuid())
   slug            String       @unique
@@ -66,6 +97,12 @@ model Tenant {
   accessEvents     AccessEvent[]
   adminAudits      AdminAudit[]
   knowledgeDocs    KnowledgeDocument[]
+  contextEntries   ContextEntry[]
+  mcpPrompts       McpPromptTemplate[]
+  mcpApiKeys       McpApiKey[]
+  mcpQueryLogs     McpQueryLog[]
+  sopDrafts        SopDraft[]
+  hubSpotConnection HubSpotConnection?
 }
 
 model User {
@@ -98,6 +135,11 @@ model User {
   events            AccessEvent[]
   goLiveApprovals      GoLiveApproval[]
   uatChecklistSignoffs UatChecklistSignoff[]
+  mcpApiKeys           McpApiKey[]
+  contextEntriesUpdated ContextEntry[] @relation("ContextUpdatedBy")
+  mcpPromptsUpdated    McpPromptTemplate[] @relation("PromptUpdatedBy")
+  sopDraftsProposed    SopDraft[] @relation("SopProposedBy")
+  sopDraftsReviewed    SopDraft[] @relation("SopReviewedBy")
 
   @@index([tenantId])
   @@index([tenantId, role])
@@ -294,4 +336,207 @@ model GoLiveApproval {
 
   @@unique([itemKey, approver])
   @@index([actorUserId])
+}
+
+/// Tenant-scoped CRM context graph entry for MCP (SOPs, pipelines, schemas, playbooks).
+model ContextEntry {
+  id                  String          @id @default(cuid())
+  tenantId            String
+  tenant              Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  slug                String
+  category            ContextCategory
+  title               String
+  summary             String          @default("")
+  contentMarkdown     String          @default("")
+  structuredData      Json?
+  division            String?
+  roleScope           String[]        @default([])
+  hubspotObjectType   String?
+  hubspotInternalId   String?
+  tags                String[]        @default([])
+  source              ContextSource   @default(SEEDED)
+  isActive            Boolean         @default(true)
+  adminEdited         Boolean         @default(false)
+  updatedById         String?
+  updatedBy           User?           @relation("ContextUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  publishedSopDrafts    SopDraft[]      @relation("PublishedContextEntry")
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, category])
+  @@index([tenantId, division])
+  @@index([tenantId, hubspotObjectType])
+}
+
+/// MCP prompt templates scoped per tenant.
+model McpPromptTemplate {
+  id              String   @id @default(cuid())
+  tenantId        String
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  slug            String
+  title           String
+  description     String   @default("")
+  division        String?
+  roleScope       String[] @default([])
+  argumentsSchema Json
+  templateBody    String
+  isActive        Boolean  @default(true)
+  adminEdited     Boolean  @default(false)
+  updatedById     String?
+  updatedBy       User?    @relation("PromptUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, division])
+}
+
+/// Hashed Bearer API keys for MCP (`ptp_ctx_...` prefix shown once at creation).
+model McpApiKey {
+  id            String    @id @default(cuid())
+  tenantId      String
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  keyPrefix     String
+  keyHash       String    @unique
+  scopes        String[]
+  divisionScope String?
+  expiresAt     DateTime?
+  lastUsedAt    DateTime?
+  revokedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([keyPrefix])
+}
+
+/// OAuth 2.1 dynamic client registration records.
+model McpOAuthClient {
+  id                       String   @id
+  clientSecretHash         String?
+  clientName               String
+  redirectUris             String[]
+  grantTypes               String[]
+  tokenEndpointAuthMethod  String   @default("none")
+  createdAt                DateTime @default(now())
+}
+
+/// Authorization codes (PKCE S256).
+model McpOAuthCode {
+  id                  String    @id @default(cuid())
+  codeHash            String    @unique
+  clientId            String
+  userId              String
+  tenantId            String
+  redirectUri         String
+  scopes              String[]
+  codeChallenge       String
+  codeChallengeMethod String    @default("S256")
+  resource              String?
+  expiresAt           DateTime
+  usedAt              DateTime?
+  createdAt           DateTime  @default(now())
+
+  @@index([clientId])
+  @@index([expiresAt])
+}
+
+/// Issued OAuth access and refresh tokens (hashed).
+model McpOAuthToken {
+  id                String    @id @default(cuid())
+  accessTokenHash   String    @unique
+  refreshTokenHash  String?   @unique
+  clientId          String
+  userId            String
+  tenantId          String
+  scopes            String[]
+  divisionScope     String?
+  accessExpiresAt   DateTime
+  refreshExpiresAt  DateTime?
+  lastUsedAt        DateTime?
+  revokedAt         DateTime?
+  createdAt         DateTime  @default(now())
+
+  @@index([clientId])
+  @@index([userId])
+  @@index([tenantId])
+}
+
+/// Per-tenant HubSpot private-app or OAuth connection for read-only schema sync (no customer PII).
+model HubSpotConnection {
+  id                    String    @id @default(cuid())
+  tenantId              String    @unique
+  tenant                Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  hubId                 String?
+  portalName            String?
+  authType              String
+  encryptedAccessToken  String
+  encryptedRefreshToken String?
+  tokenExpiresAt        DateTime?
+  scopes                String[]  @default([])
+  syncEnabled           Boolean   @default(true)
+  lastSyncedAt          DateTime?
+  lastSyncStatus        String?
+  lastSyncError         String?
+  lastSyncSummary       Json?
+  connectedByUserId     String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+/// Tenant-scoped MCP tool invocation telemetry.
+model McpQueryLog {
+  id                String        @id @default(cuid())
+  tenantId          String
+  tenant            Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId            String?
+  authMethod        McpAuthMethod
+  clientName        String?
+  toolName          String
+  queryText         String?
+  division          String?
+  hubspotObjectType String?
+  resultCount       Int           @default(0)
+  zeroHit           Boolean       @default(false)
+  latencyMs         Int           @default(0)
+  metadata          Json?
+  createdAt         DateTime      @default(now())
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, zeroHit])
+}
+
+/// Proposed SOP / context entries from MCP gap detection or agent drafts.
+model SopDraft {
+  id                       String           @id @default(cuid())
+  tenantId                 String
+  tenant                   Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  proposedByUserId         String?
+  proposedBy               User?            @relation("SopProposedBy", fields: [proposedByUserId], references: [id], onDelete: SetNull)
+  sourceQueryLogId         String?
+  title                    String
+  slug                     String?
+  targetCategory           ContextCategory
+  division                 String?
+  hubspotObjectType        String?
+  proposedSummary          String?
+  proposedMarkdown         String
+  proposedStructuredData   Json?
+  rationale                String?
+  status                   SopDraftStatus   @default(PENDING_REVIEW)
+  reviewedByUserId         String?
+  reviewedBy               User?            @relation("SopReviewedBy", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  reviewNotes              String?
+  publishedContextEntryId  String?
+  publishedContextEntry    ContextEntry?    @relation("PublishedContextEntry", fields: [publishedContextEntryId], references: [id], onDelete: SetNull)
+  reviewedAt               DateTime?
+  createdAt                DateTime         @default(now())
+  updatedAt                DateTime         @updatedAt
+
+  @@index([tenantId, status])
+  @@index([tenantId, createdAt])
 }

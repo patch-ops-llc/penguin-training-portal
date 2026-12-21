@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { AuthCard, authLink, GoogleButton, inputClass, MicrosoftButton, OrDivider, primaryButton } from "@/components/auth-card";
 import { getCurrentUser } from "@/lib/auth";
 import { env } from "@/lib/env";
+import { safeNextPath } from "@/lib/safe-redirect";
 import { passwordLoginAction, sendMagicLinkAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -28,10 +29,10 @@ const ERRORS: Record<string, string> = {
 };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const user = await getCurrentUser();
-  if (user) redirect("/launchpad");
-
   const params = await searchParams;
+  const nextPath = safeNextPath(typeof params.next === "string" ? params.next : undefined);
+  const user = await getCurrentUser();
+  if (user) redirect(nextPath);
   const sent = params.sent === "1";
   const error = typeof params.error === "string" ? ERRORS[params.error] : undefined;
   const prefillEmail = typeof params.email === "string" ? params.email : "";
@@ -68,6 +69,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </form>
       ) : (
         <form action={passwordLoginAction} className="space-y-4">
+          <input type="hidden" name="next" value={nextPath} />
           {ssoAvailable ? (
             <>
               <div className="space-y-2.5">
