@@ -120,7 +120,7 @@ export function TenantsAdmin({ tenants }: { tenants: TenantSummary[] }) {
       <section className="rounded-xl border border-[#e4e2ee] bg-white">
         <AdminTable columns={COLUMNS} minWidth={1120} testId="tenants-table">
           {tenants.map((t) => (
-            <tr key={t.id} className="border-t border-[#eeecf5]" data-testid={`tenant-row-${t.slug}`}>
+            <tr key={t.id} className="border-t border-[#eeecf5]" data-testid={`tenant-row-${t.slug}`} data-tenant-id={t.id}>
               <td className={cell}>
                 <div className="flex items-center gap-3">
                   <TenantLogo
