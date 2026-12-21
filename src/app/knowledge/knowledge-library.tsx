@@ -71,6 +71,13 @@ export function KnowledgeLibrary({
               Launchpad
             </Link>
             <Link
+              href="/connect"
+              data-testid="nav-connect-link"
+              className="rounded-md border border-line px-2.5 py-1 font-medium text-ink-soft hover:bg-surface-subtle"
+            >
+              Connect LLM
+            </Link>
+            <Link
               href="/knowledge"
               data-testid="nav-knowledge-link"
               className="rounded-md bg-penguin-soft px-2.5 py-1 font-penguin font-semibold text-penguin"

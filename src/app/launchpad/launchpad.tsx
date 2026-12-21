@@ -347,6 +347,13 @@ export function Launchpad({
             <Link href="/account" className="text-ink-soft hover:text-ink hover:underline" title="Account settings">
               {user.name ?? user.email}
             </Link>
+            <Link
+              href="/connect"
+              data-testid="nav-connect-link"
+              className="rounded-md border border-line px-2.5 py-1 font-penguin text-[12.5px] font-semibold text-ink-soft hover:bg-surface-subtle hover:text-ink"
+            >
+              Connect Your LLM
+            </Link>
             {tenant.slug === "fusion" ? null : (
               <Link
                 href="/knowledge"
@@ -445,6 +452,22 @@ export function Launchpad({
               <div className="h-full rounded-full bg-success transition-all" style={{ width: `${pct}%` }} />
             </div>
           </div>
+        </section>
+
+        <section className="mt-6" data-testid="connect-featured-card">
+          <Link
+            href="/connect"
+            className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] border border-penguin/25 bg-gradient-to-r from-penguin-soft/80 to-surface px-7 py-5 shadow-sm transition hover:border-penguin/50"
+          >
+            <div>
+              <p className="font-penguin text-[12px] font-semibold uppercase tracking-wide text-penguin">MCP Context Hub</p>
+              <h2 className="mt-1 font-display text-[20px] font-bold text-ink">Connect Your LLM (MCP Context Hub)</h2>
+              <p className="mt-1 max-w-[640px] text-[13.5px] text-ink-soft">
+                Pair HubSpot&apos;s official MCP with Penguin&apos;s tenant context layer — API keys, OAuth setup cards, and a live context tester.
+              </p>
+            </div>
+            <span className="rounded-full bg-penguin px-5 py-2.5 font-penguin text-[13px] font-semibold text-white">Open hub →</span>
+          </Link>
         </section>
 
         {/* Track category + division quoting filters */}
