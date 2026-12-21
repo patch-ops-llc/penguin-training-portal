@@ -25,6 +25,7 @@ export default defineConfig({
         env: {
           ...process.env,
           APP_URL: BASE_URL,
+          HUBSPOT_ALLOW_LOOPBACK_SYNC: "true",
         },
       },
 });
